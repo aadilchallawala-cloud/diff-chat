@@ -12,9 +12,11 @@ Ask once. Hear from Claude, ChatGPT, Gemini and local models in the same chat �
 <!-- I’ll record the real conversation and replace docs/demo.gif before publishing. -->
 ![Conversation demo](docs/demo.gif)
 
+Say your six-person team is considering a four-day week. Ask Claude and ChatGPT to pick a side. If one makes a convincing case, click **Challenge** on that reply and let the other model question it. Both can read the exchange, so your next message can be as simple as “What would change your mind?”
+
 ## Install
 
-For the browser app on macOS, Windows or Linux, use Python 3.11+ with [pipx](https://pipx.pypa.io/stable/installation/). Run the last line in a new terminal if pipx updates your PATH.
+You'll need Python 3.11 or newer and [pipx](https://pipx.pypa.io/stable/installation/). Run these commands in a terminal.
 
 ```sh
 pipx ensurepath
@@ -22,55 +24,61 @@ pipx install diff-chat
 diff-chat
 ```
 
-To install from a source checkout, run `pipx install .`. A signed desktop app for Mac is planned.
+The last command opens diff in your browser on macOS, Windows or Linux. If your terminal can't find `diff-chat`, open a new terminal so it picks up the updated PATH. To run a source checkout, use `pipx install .` from the project folder. A signed Mac app is planned.
 
-## Set up participants
+## Connect your first model
 
-Start with any one participant. **Settings → Models → Connect models** shows the supported CLI versions and lets you connect, disconnect or reconnect later. Select a participant’s chip beside the composer to invite them to the next round.
+You can start with one. Setup shows which tools diff found and how to install anything missing. Later, open **Settings → Models → Connect models** to add or disconnect one.
 
-| Participant | Local software | Account or plan | Sign in or start |
+| Participant | Tool | What you need | How to connect |
 | --- | --- | --- | --- |
-| Claude | Claude Code | Claude Pro or higher for subscription mode. [Claude Code plans](https://code.claude.com/docs/en/quickstart) | `claude auth login --claudeai` |
-| ChatGPT | Codex CLI | Any ChatGPT plan, including Free. [Codex access](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) | `codex login` |
-| Gemini | Google Antigravity CLI (`agy`) | An eligible Google account, including the free tier. [Google account eligibility](https://antigravity.google/docs/faq) | **Connect Gemini** or `diff-chat --login-gemini`, then choose Google OAuth |
-| Local | Ollama | Free, runs on your computer. [Ollama setup](https://docs.ollama.com/quickstart) | Open Ollama or run `ollama serve`. Install a model with e.g. `ollama pull gemma3:4b`. |
+| Claude | Claude Code 2.1.280 | Claude Pro or higher. [Plans](https://code.claude.com/docs/en/quickstart) | Run `claude auth login --claudeai`. |
+| ChatGPT | Codex CLI 0.166.0 | Any ChatGPT plan, including Free. [Plan details](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) | Run `codex login`. |
+| Gemini | Antigravity CLI 1.5.20 (`agy`) | An eligible Google account. The free tier works. [Eligibility](https://antigravity.google/docs/faq) | Choose **Connect Gemini**, or run `diff-chat --login-gemini`, then select Google OAuth. |
+| Local | Ollama | Enough space and memory for the model you choose. Ollama is free. [Setup](https://docs.ollama.com/quickstart) | Open Ollama or run `ollama serve`. To download a first model, try `ollama pull gemma3:4b`. |
 
 Have Claude Pro? Add a free ChatGPT account for the full experience.
 
-## Features
+## In a chat
 
-- **Group chat.** Ask everyone, use @mentions, or choose participants, models, reasoning levels and roles for the next turn.
-- **Conversation actions.** Continue the exchange, Find agreement across bounded rounds, Combine answers, or Challenge one reply.
-- **Diff view.** Read two replies side by side, with a short comparison of common ground and disagreements.
-- **Shared memory.** Keep notes for one chat or all chats. **Import from another AI** lets you review and edit each profile fact before saving.
-- **Usage.** See the remaining plan allowance and reset time for each window Claude, ChatGPT and Gemini report. Gemini uses Antigravity’s built-in `/usage`. Local has no plan limits.
-- **Chat tools.** Edit, retry, branch, pin and search conversations. Attach documents and supported images, and export Markdown or JSON.
-- **Appearance.** Choose light or dark themes, type and accents. Animated participant characters follow the conversation and respect reduced motion.
+Click the names beside the message box to choose who replies. To ask just Claude, start your message with `@claude`. You can choose a model and role for each participant, and set the reasoning level where the provider supports it.
+
+| After a round | What happens |
+| --- | --- |
+| Continue | The participants read each other's answers and reply once more. |
+| Find agreement | They take turns looking for a position everyone accepts. You see the maximum number of replies before you start. |
+| Combine | Choose one participant to write a single answer and flag anything still unresolved. |
+| Compare replies (Diff view) | Read two replies side by side. A short summary covers where everyone in the round agreed and differed. |
+
+You can attach a document or a supported image, edit a question, retry a reply, or branch the chat to try another line of argument. Pin chats you come back to often, or search by title and message. You can export a single chat as Markdown or your whole library as Markdown or JSON.
+
+**Shared memory** is for things you're tired of repeating. A note can belong to one chat or follow you across chats. **Import from another AI** lets you edit or untick each fact before saving it. Settings also has light and dark themes, font and accent choices, and a switch for the animated characters. The characters follow your system's reduced-motion setting.
 
 ## How it works
 
-A small server binds to `127.0.0.1` and opens a private URL in your browser or the Mac app. A fresh token protects each server’s API and event streams.
+`diff-chat` starts a server on `127.0.0.1`. The private link it opens contains a fresh token that protects the API and the live reply stream.
 
-For remote participants, diff starts the official CLI in an empty temporary working directory with its supported read-only or no-tools configuration. Optional web search uses the provider’s tools where available. Local talks to Ollama’s loopback HTTP API and only offers installed, on-device models. Supported CLIs resume a private session and receive the new turns. After a long conversation, a configurable summary model carries decisions and recent context into fresh sessions. [Adapter details](docs/cli-adapters.md)
+For Claude, ChatGPT and Gemini, diff runs the provider's official CLI in an empty temporary folder with file and shell tools restricted. Web search is available where the provider supports it. A CLI that can resume a session gets the new messages since its last turn. When a conversation gets long, diff can use a cheaper model of your choice to summarize it. Local connects to Ollama on your computer and lists the models you've installed. [Adapter details](docs/cli-adapters.md)
 
 ## Privacy
 
-diff runs on your computer, collects **no telemetry**, and keeps the saved chats, memory and preferences in your local library. **Settings → Data** shows its location. Cloud participants receive the context, selected attachments and shared notes they need to answer. Provider data handling and telemetry settings apply to those requests. Optional API fallback uses a separately billed key in the OS keychain. For on-device inference throughout, choose Local for both replies and summaries. A manual update check contacts GitHub.
+Your saved chats, memory and settings stay on your computer. **Settings → Data** shows the folder. diff collects no telemetry.
+
+When you invite a cloud model, its provider receives the messages, shared notes and attachments needed for that reply. Its own data and telemetry policies apply. To keep a conversation local, leave only **Local** on in the message box. Ollama will handle the summaries too. If you enable API fallback, diff stores the key in your OS keychain and the provider bills that usage separately. Checking for an update contacts GitHub.
 
 ## Limitations
 
-- Access depends on each provider’s CLI, account eligibility and terms. Supported versions, available tools and plan limits can change. [Anthropic’s CLI guidance](https://code.claude.com/docs/en/legal-and-compliance) · [OpenAI’s terms](https://openai.com/policies/terms-of-use/) · [Google’s Antigravity terms](https://antigravity.google/terms)
-- Cloud replies, summaries and comparisons use plan allowance. Some accounts report only a weekly window. A missing meter means there is no current reading.
-- **Find agreement** can use several replies and can end with an unresolved disagreement. The app shows the reply estimate before starting.
-- Small local models can lose context or give weaker answers on complex questions. Image support depends on the model. Codex may return its completed message in one event.
-- The browser app runs on macOS, Windows and Linux. On Windows, Codex may require Developer Mode to link its local credential file into the isolated CLI session.
+- Cloud replies, comparisons and summaries draw on your plan. **Find agreement** can use several rounds and still end in disagreement.
+- Usage meters show the allowance left and when it resets, if the provider reports those figures. Gemini gets its reading from Antigravity's `/usage` command. Some accounts show only a weekly allowance. Local has no plan limit.
+- Smaller local models can miss earlier details or struggle with a harder question. Image support depends on the model. Codex may return a whole reply at once.
+- diff depends on the providers' CLI versions, account rules and terms. On Windows, Codex may need Developer Mode to link its local credentials. [Anthropic's CLI guidance](https://code.claude.com/docs/en/legal-and-compliance) · [OpenAI's terms](https://openai.com/policies/terms-of-use/) · [Google's Antigravity terms](https://antigravity.google/terms)
 
 Unofficial. Not affiliated with or endorsed by Anthropic, OpenAI, or Google.
 
 ## Contributing
 
-See [Contributing](CONTRIBUTING.md) for local setup and tests, the [adapter guide](adapters/README.md) to add a participant, and the [security policy](SECURITY.md) for private reports.
+To run the tests or make a change, start with [Contributing](CONTRIBUTING.md). For a new participant, see the [adapter guide](adapters/README.md). Please report vulnerabilities through the [security policy](SECURITY.md).
 
 ## License
 
-diff is available under the [MIT license](LICENSE). Bundled fonts and libraries retain their [third-party notices](static/vendor/LICENSES.txt). [Character credits](static/characters/CREDITS.md)
+diff is [MIT licensed](LICENSE). The fonts and bundled libraries have their own [third-party notices](static/vendor/LICENSES.txt). [Character credits](static/characters/CREDITS.md)
