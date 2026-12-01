@@ -1,0 +1,56 @@
+.preference-dialog {
+  box-sizing: border-box; width: min(438px, calc(100vw - 32px)); max-height: calc(100dvh - 40px);
+  padding: 22px; background: var(--surface, Canvas); color: var(--ink, CanvasText); border: 1px solid var(--rule);
+  --corner-radius: 16px; font: 14px/1.5 var(--ui, system-ui); box-shadow: 0 18px 70px #0003;
+}
+.preference-dialog::backdrop {background: rgb(0 0 0 / 30%);}
+.preference-head, .preference-footer, .connection-command {display: flex; align-items: center; gap: 12px; justify-content: space-between;}
+.preference-head h2 {margin: 0; font: 620 19px/1.3 var(--ui, system-ui); letter-spacing: -.025em;}
+.preference-description, .preference-hint, .preference-status, #connection-list small, #memory-length, #memory-summary small {color: var(--secondary);}
+.preference-description {margin: 12px 0 20px;}
+.preference-dialog form {display: grid; gap: 7px;}
+.preference-dialog [hidden] {display: none;}
+.preference-dialog label, .connection-row h3 {font: 560 13px/1.4 var(--ui, system-ui);}
+.preference-dialog label:not(:first-child) {margin-top: 9px;}
+.preference-dialog select, .preference-dialog textarea {
+  display: block; box-sizing: border-box; width: 100%; padding: 9px 10px; border: 1px solid var(--edge, var(--rule));
+  background: var(--paper, Canvas); color: var(--ink); font: inherit; --corner-radius: 7px;
+}
+.preference-dialog textarea {resize: vertical; min-height: 86px; max-height: 32vh;}
+.preference-dialog select {appearance: auto;}
+.preference-dialog .preference-save, #setup-notice button:not(.quiet-button) {background: var(--ink); color: var(--paper); border: 0; --corner-radius: 7px; padding: 8px 13px; font: 550 13px/1.3 var(--ui, system-ui); cursor: pointer;}
+.preference-save:disabled {opacity: .55;}
+.preference-footer {margin-top: 12px;}
+.preference-footer .preference-save {margin-inline-start: auto;}
+.preference-status:empty {display: none;} .preference-status {margin: 12px 0 0;}
+.preference-hint {font-size: 12px; margin: 4px 0;}
+#memory-length, #memory-summary small, .connection-command code {font-family: var(--mono, monospace); font-size: 11px;}
+#memory-summary {margin-top: 8px;} #memory-summary summary {cursor: pointer;}
+#memory-summary p {white-space: pre-wrap; overflow-wrap: anywhere;}
+.connection-row {border-top: 1px solid var(--rule); padding: 13px 0;}
+.connection-row h3, .connection-row p {margin: 0;} .connection-row p {color: var(--secondary);}
+.connection-command {background: var(--paper); margin-top: 6px; --corner-radius: 7px; padding: 6px 9px;}
+.connection-command code {user-select: all; overflow-wrap: anywhere;}
+#setup-notice:not([hidden]) {display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--secondary); font: 13px/1.5 var(--ui, system-ui); padding-block: 10px;}
+#about-you-import {width:min(560px, calc(100vw - 32px));}
+#about-you-import .settings-kicker {margin:16px 0 12px;}
+#about-you-import [data-stage] > textarea {margin:8px 0 12px; line-height:1.5;}
+#profile-prompt {font:13px/1.5 var(--mono, monospace);}
+#profile-checklist {max-height:36dvh; overflow:auto; overscroll-behavior:contain; padding:4px;}
+#profile-checklist fieldset {min-width:0; border:0; padding:0; margin:0 0 16px;}
+#profile-checklist fieldset:last-child {margin-bottom:0;}
+#profile-checklist legend {padding:0; margin-bottom:4px; font-weight:500;}
+.profile-fact {display:grid; grid-template-columns:20px minmax(0,1fr); gap:8px; align-items:start; padding:4px 0;}
+#profile-checklist .profile-fact input {appearance:none; width:16px; height:16px; margin:8px 0; border-radius:4px; background:var(--surface); border:1px solid var(--secondary); cursor:pointer;}
+#profile-checklist .profile-fact input:checked {background:var(--ink); border-color:var(--ink);}
+#profile-checklist .profile-fact input::after {content:none;}
+#profile-checklist .profile-fact input:checked::after {content:""; display:block; width:4px; height:8px; inset:1px auto auto 5px; border:solid var(--paper); border-width:0 1.5px 1.5px 0; border-radius:0; transform:rotate(45deg); background:none; transition:none;}
+#about-you-import .profile-fact textarea {min-height:32px; max-height:96px; field-sizing:content; resize:vertical; padding:4px 8px; font:13px/1.5 var(--ui);}
+.profile-fact textarea:disabled {opacity:.55;}
+#profile-size {display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:4px; margin:16px 0;}
+#profile-count {font:11px var(--mono); color:var(--secondary); font-variant-numeric:tabular-nums;}
+#profile-meter {display:block; width:100%; grid-column:1/-1; height:8px; accent-color:var(--ink);}
+#profile-meter::-webkit-meter-bar {background:var(--rule); border:0;}
+#profile-meter::-webkit-meter-optimum-value {background:var(--secondary);}
+#profile-meter::-moz-meter-bar {background:var(--secondary);}
+#about-you-import [hidden] {display:none;}

@@ -1,0 +1,39 @@
+name: Bug report
+description: Report unexpected behavior in diff
+body:
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and diff version
+      placeholder: e.g. macOS 15.5, diff 0.1.0 (Mac app)
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      description: Run python --version, or enter “bundled” for the Mac app.
+    validations:
+      required: true
+  - type: textarea
+    id: providers
+    attributes:
+      label: Which CLIs or local services are involved, and which versions?
+      description: See Settings → Models. Include the Ollama model when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and expected result
+      description: Use a fictional prompt. Include what happened and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: Crop personal chats, account details and the private launch URL before attaching.
+  - type: markdown
+    attributes:
+      value: Please report vulnerabilities privately from the repository’s Security tab.

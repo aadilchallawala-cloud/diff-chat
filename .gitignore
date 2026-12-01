@@ -1,0 +1,67 @@
+# Saved conversations, personal settings, and locally installed model clients
+/chats/
+/settings.local.json
+/.runtime/
+
+# Local environments and credentials
+.env
+.env.*
+*.env
+!.env.example
+.envrc
+.secrets/
+secrets/
+secrets.json
+token.json
+tokens.json
+.claude/
+.codex/
+.claude.json*
+.credentials.json*
+auth.json*
+auth.lock
+credentials.json*
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Development environments, build output, and caches
+.venv/
+venv/
+env/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.coverage
+.coverage.*
+/build/
+/dist/
+*.egg-info/
+*.log
+.DS_Store
+
+# Local memories and transcripts, credentials, temporary launch records
+memory.md
+.sessions/
+sessions/
+.preferences/
+logs/
+*.jsonl
+*.sqlite*
+instance-*.json
+/publication-audit/
+
+# Local distributions, recordings-in-progress, provider journals, and demo libraries
+/downloads/
+*.dmg
+*.whl
+*.tar.gz
+*.session
+*.session-*
+/.demo-library/

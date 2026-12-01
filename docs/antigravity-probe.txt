@@ -1,0 +1,161 @@
+Google Antigravity CLI probe
+Executable: agy
+
+$ agy --version
+1.5.20
+[exit 0]
+
+$ agy --help
+Usage of agy:
+  --add-dir                       Add a directory to the workspace (repeatable) (default [])
+  --agent                         Agent for the current CLI session
+  -c                              Short alias for --continue
+  --continue                      Continue the most recent conversation
+  --conversation                  Resume a previous conversation by ID
+  --dangerously-skip-permissions  Auto-approve all tool permission requests without prompting
+  --disable-slash-commands        Disable slash command and skill expansion in print mode
+  --effort                        Reasoning effort for the current CLI session (low|medium|high|xhigh|max)
+  -i                              Short alias for --prompt-interactive
+  --input-format                  Input format for print mode (text, stream-json). stream-json reads one NDJSON message per line from stdin and runs a turn for each; it requires --output-format stream-json (default text)
+  --json-schema                   Optional JSON schema string or path to a schema file to enforce structured output (for stream-json, only applicable to the final result)
+  --log-file                      Override CLI log file path
+  --mode                          Set the agent execution mode for this session (accept-edits, auto, plan)
+  --model                         Model for the current CLI session
+  --new-project                   Create a new project for this session
+  --output-format                 Output format for print mode (text, json, stream-json) (default text)
+  -p                              Short alias for --print
+  --print                         Run a single prompt non-interactively and print the response
+  --print-timeout                 Optional time limit for print mode; 0 waits until the turn completes (default 0s)
+  --project                       Project ID or project name for the current CLI session
+  --prompt                        Alias for --print
+  --prompt-interactive            Run an initial prompt interactively and continue the session
+  -r                              Short alias for --conversation
+  --remote-agent                  Run this session's conversations using remote agents; --project then names a remote project by ID or name, otherwise they open in this machine's default remote project
+  --remote-control                Create a remote connection for the CLI session on start up
+  --resume                        Alias for --conversation
+  --sandbox                       Run in a sandbox with terminal restrictions enabled
+  --settings                      Settings for this session only, never saved: a JSON object of settings.json keys, inline or as a file path
+
+Available subcommands:
+  acp             Start the Agent Client Protocol (ACP) stdio server
+  agent           List available agents
+  agents          List available agents
+  changelog       Show changelog and release notes
+  conversations   Manage saved conversations (list, clean, compact)
+  help            Show help for subcommands
+  install         Configure environment paths and shell settings
+  mcp             Manage MCP servers (add, remove, list, enable, disable)
+  mic-serve       Serve this machine's microphone to a CLI on another host
+  models          List available models
+  plugin          Manage plugins (install, uninstall, list, enable, disable)
+  plugins         Alias for plugin
+  remote-control  Manage the remote-control background daemon (start, status, stop)
+  update          Update CLI
+[exit 0]
+
+$ agy --print --help
+Usage of agy:
+  --add-dir                       Add a directory to the workspace (repeatable) (default [])
+  --agent                         Agent for the current CLI session
+  -c                              Short alias for --continue
+  --continue                      Continue the most recent conversation
+  --conversation                  Resume a previous conversation by ID
+  --dangerously-skip-permissions  Auto-approve all tool permission requests without prompting
+  --disable-slash-commands        Disable slash command and skill expansion in print mode
+  --effort                        Reasoning effort for the current CLI session (low|medium|high|xhigh|max)
+  -i                              Short alias for --prompt-interactive
+  --input-format                  Input format for print mode (text, stream-json). stream-json reads one NDJSON message per line from stdin and runs a turn for each; it requires --output-format stream-json (default text)
+  --json-schema                   Optional JSON schema string or path to a schema file to enforce structured output (for stream-json, only applicable to the final result)
+  --log-file                      Override CLI log file path
+  --mode                          Set the agent execution mode for this session (accept-edits, auto, plan)
+  --model                         Model for the current CLI session
+  --new-project                   Create a new project for this session
+  --output-format                 Output format for print mode (text, json, stream-json) (default text)
+  -p                              Short alias for --print
+  --print                         Run a single prompt non-interactively and print the response
+  --print-timeout                 Optional time limit for print mode; 0 waits until the turn completes (default 0s)
+  --project                       Project ID or project name for the current CLI session
+  --prompt                        Alias for --print
+  --prompt-interactive            Run an initial prompt interactively and continue the session
+  -r                              Short alias for --conversation
+  --remote-agent                  Run this session's conversations using remote agents; --project then names a remote project by ID or name, otherwise they open in this machine's default remote project
+  --remote-control                Create a remote connection for the CLI session on start up
+  --resume                        Alias for --conversation
+  --sandbox                       Run in a sandbox with terminal restrictions enabled
+  --settings                      Settings for this session only, never saved: a JSON object of settings.json keys, inline or as a file path
+
+Available subcommands:
+  acp             Start the Agent Client Protocol (ACP) stdio server
+  agent           List available agents
+  agents          List available agents
+  changelog       Show changelog and release notes
+  conversations   Manage saved conversations (list, clean, compact)
+  help            Show help for subcommands
+  install         Configure environment paths and shell settings
+  mcp             Manage MCP servers (add, remove, list, enable, disable)
+  mic-serve       Serve this machine's microphone to a CLI on another host
+  models          List available models
+  plugin          Manage plugins (install, uninstall, list, enable, disable)
+  plugins         Alias for plugin
+  remote-control  Manage the remote-control background daemon (start, status, stop)
+  update          Update CLI
+[exit 0]
+
+$ agy help print
+Error: unknown subcommand: print
+[exit 1]
+
+$ agy help exec
+Error: unknown subcommand: exec
+[exit 1]
+
+$ agy models --help
+Usage: agy models [flags]
+
+List available models
+
+Flags:
+  -h      Show help
+  --help  Show help
+[exit 0]
+
+$ agy conversations --help
+Usage: agy conversations <subcommand> [flags] [args]
+
+Available subcommands:
+  list     List saved conversations and disk usage
+  clean    Delete old or specific saved conversations
+  compact  Shrink idle conversations, keeping the originals as backups
+
+Run "agy conversations <subcommand> --help" for flags and examples.
+[exit 0]
+
+Checking diff’s sign-in and chat settings with the installed parser.
+Accepted the complete policy and reached authentication with zero prompts.
+
+Observed interface and integration decisions for agy 1.5.20
+
+• Standalone agy is separate from the Antigravity desktop launcher. Print mode lives at the top level.
+• Run agy interactively and choose personal Google OAuth. Free, Pro and Ultra accounts may sign in.
+  In diff choose Connect models → Connect Gemini. It launches the official CLI in diff's private profile.
+• -p/--print runs a single prompt. For private transcript input, send a user event on stdin using
+  --input-format stream-json and --output-format stream-json. Print outputs include text, JSON and NDJSON.
+• agy models lists account choices as a slug and display name. --model selects an exact choice.
+  --effort is advertised. diff resolves each reasoning level to an explicitly listed model variant.
+• --conversation <id> resumes a specific conversation. --continue would select the most recent one.
+  diff associates an explicit conversation ID with a single chat generation.
+• --sandbox restricts terminal execution. There is no advertised switch to remove every tool or replace
+  the system prompt. diff uses --mode plan, strict permissions, explicit wildcard deny rules for files,
+  shell, URLs and MCP, and --disable-slash-commands. User framing is provided as text.
+• diff creates an empty working directory, uses a dedicated private Google profile, sets the CLI timeout
+  and cancels the process tree on Stop. This profile uses the CLI's own sign-in and credential storage.
+• Headless NDJSON supports text and text blocks. Selected text and extracted document contents can
+  enter the transcript. diff does not grant file-reading tools or forward images to this adapter.
+• The standalone built-in 'agy -p /usage --output-format json' returns grouped quota windows,
+  remaining fractions and reset times, with zero model turns. Each account's windows can differ.
+  Only this fixed quota query enables slash commands. Google web tools stay disabled in chats.
+
+Google authentication guide: https://antigravity.google/docs/install?tab=cli
+Headless protocol: https://antigravity.google/docs/cli/headless/
+Permission rules: https://antigravity.google/docs/permissions/?tab=cli
+Settings schema: https://antigravity.google/schemas/v1/settings.json

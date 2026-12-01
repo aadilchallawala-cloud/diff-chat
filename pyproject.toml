@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "diff-chat"
+version = "0.1.0"
+description = "A local group chat for model comparisons and shared discussions"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+dependencies = [
+    "fastapi==0.165.0",
+    "uvicorn==0.55.0",
+    "keyring==25.7.0",
+    "httpx==0.29.0",
+    "pypdf==7.2.0",
+    "Pillow==13.0.0",
+]
+
+[project.scripts]
+diff-chat = "diff_launcher:main"
+
+[tool.hatch.build.targets.wheel]
+include = ["/*.py", "/adapters/*.py", "/adapters/README.md"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"static" = "diff_chat_assets/static"
+"prompts" = "diff_chat_assets/prompts"
+"settings.json" = "diff_chat_assets/settings.json"
+"memory.example.md" = "diff_chat_assets/memory.example.md"
+
+[tool.hatch.build.targets.sdist]
+include = ["/*.py", "/adapters/", "/static/", "/prompts/", "/tests/", "/pyproject.toml", "/settings.json", "/requirements.txt", "/memory.example.md", "/LICENSE", "/README.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md", "/docs/", "/scripts/", "/macos/", "/.github/", "/.gitignore", "/Start diff.command"]
+exclude = ["**/__pycache__/", "**/*.pyc"]

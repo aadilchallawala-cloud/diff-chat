@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>diff</title>
+  <link rel="icon" href="/static/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/static/brand/icon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="/static/corners.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/library.css">
+  <link rel="stylesheet" href="/static/actions.css">
+  <link rel="stylesheet" href="/static/preferences.css">
+  <link rel="stylesheet" href="/static/settings.css">
+  <link rel="stylesheet" href="/static/craft.css">
+  <link rel="stylesheet" href="/static/characters/characters.css">
+  <script src="/static/session.js"></script>
+  <script src="/static/controls.js" defer></script>
+  <script src="/static/vendor/markdown-it.min.js" defer></script>
+  <script src="/static/vendor/highlight.min.js" defer></script>
+  <script src="/static/drafts.js" defer></script>
+  <script src="/static/characters/player.js" defer></script>
+  <script src="/static/app.js" defer></script>
+  <script src="/static/attachments.js" defer></script>
+  <script src="/static/actions.js" defer></script>
+  <script src="/static/library.js" defer></script>
+  <script src="/static/preference-dialog.js" defer></script>
+  <script src="/static/about-you-parser.js" defer></script>
+  <script src="/static/about-you.js" defer></script>
+  <script src="/static/memory.js" defer></script>
+  <script src="/static/setup.js" defer></script>
+  <script src="/static/utility.js" defer></script>
+  <script src="/static/settings.js" defer></script>
+  <script src="/static/chat-filing.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" /></symbol>
+    <symbol id="i-compose" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+  <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" /></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" />
+  <path d="m21 21-4.3-4.3" /></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <polyline points="7 10 12 15 17 10" />
+  <line x1="12" x2="12" y1="15" y2="3" /></symbol>
+    <symbol id="i-adjust" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M15 3v18" /></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" />
+  <path d="M12 19V5" /></symbol>
+    <symbol id="i-rotate-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+  <path d="M21 3v5h-5" /></symbol>
+    <symbol id="i-arrow-right-left" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4" />
+  <path d="M20 7H4" />
+  <path d="m8 21-4-4 4-4" />
+  <path d="M4 17h16" /></symbol>
+    <symbol id="i-messages-square" viewBox="0 0 24 24"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" />
+  <path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" /></symbol>
+    <symbol id="i-handshake" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3" />
+  <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+  <path d="m21 3 1 11h-2" />
+  <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
+  <path d="M3 4h8" /></symbol>
+    <symbol id="i-git-merge" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3" />
+  <circle cx="6" cy="6" r="3" />
+  <path d="M6 21V9a9 9 0 0 0 9 9" /></symbol>
+    <symbol id="i-columns-2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M12 3v18" /></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+    <symbol id="i-challenge" viewBox="0 0 24 24"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" />
+  <line x1="13" x2="19" y1="19" y2="13" />
+  <line x1="16" x2="20" y1="16" y2="20" />
+  <line x1="19" x2="21" y1="21" y2="19" />
+  <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5" />
+  <line x1="5" x2="9" y1="14" y2="18" />
+  <line x1="7" x2="4" y1="17" y2="20" />
+  <line x1="3" x2="5" y1="19" y2="21" /></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" /></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+  <path d="m15 5 4 4" /></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><line x1="6" x2="6" y1="3" y2="15" />
+  <circle cx="18" cy="6" r="3" />
+  <circle cx="6" cy="18" r="3" />
+  <path d="M18 9a9 9 0 0 1-9 9" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M13.234 20.252 21 12.3" />
+  <path d="m16 6-8.414 8.586a2 2 0 0 0 0 2.828 2 2 0 0 0 2.828 0l8.414-8.586a4 4 0 0 0 0-5.656 4 4 0 0 0-5.656 0l-8.415 8.585a6 6 0 1 0 8.486 8.486" /></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+  <circle cx="12" cy="12" r="3" /></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" />
+  <circle cx="19" cy="12" r="1" />
+  <circle cx="5" cy="12" r="1" /></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+  <path d="M14 2v4a2 2 0 0 0 2 2h4" /></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+  <circle cx="9" cy="9" r="2" />
+  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
+  </svg>
+  <div class="desk" id="desk">
+    <aside class="library" id="library" aria-labelledby="library-heading">
+      <div class="library-head">
+        <h2 id="library-heading">
+          <picture>
+            <source id="dark-wordmark" media="(prefers-color-scheme: dark)" srcset="/static/brand/wordmark-dark.svg">
+            <img class="wordmark" src="/static/brand/wordmark-light.svg" width="110" height="28" alt="diff">
+          </picture>
+        </h2>
+        <button type="button" class="quiet-button" id="hide-chats" aria-controls="library" aria-label="Hide chats" title="Hide chats"><svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg></button>
+      </div>
+      <button type="button" class="new-chat" id="new-chat" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-compose"/></svg>New chat
+      </button>
+      <button type="button" class="new-chat" id="search-chats">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Search chats<span id="search-shortcut" aria-hidden="true"></span>
+      </button>
+      <nav id="chat-list" aria-label="Saved chats"></nav>
+      <button type="button" class="new-chat" id="export-chat" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export chat as Markdown</button>
+      <div class="library-foot">
+        <button type="button" class="new-chat" id="open-settings" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
+
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="header">
+        <div class="title-area">
+          <div class="document-heading"><h1 id="chat-title">New chat</h1><span id="chat-stats" hidden></span></div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="open-chats" id="open-chats" aria-controls="library" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg>Chats
+          </button>
+          <button type="button" id="inspect" aria-label="Model settings" aria-controls="inspector" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-adjust"/></svg><span class="long-model-label">Model settings</span><span class="short-model-label">Models</span>
+          </button>
+        </div>
+      </header>
+      <div class="stage" id="stage">
+        <div class="document">
+          <main id="reader" tabindex="-1" aria-label="Chat transcript">
+            <div class="column transcript">
+              <p class="empty" id="empty" hidden>Choose a participant to start chatting.</p>
+              <div id="setup-notice" hidden></div>
+              <div id="entries"></div>
+              <section id="round-actions" aria-label="Conversation actions" hidden></section>
+            </div>
+          </main>
+          <footer class="composer">
+            <div class="column">
+              <p class="discussion-status" id="discussion-status" role="status" hidden></p>
+              <div class="history-notice" id="history-notice" hidden>
+                <span>This chat has passed your transcript threshold.</span>
+                <button type="button" id="carry">Start a new chat with a summary</button>
+              </div>
+              <p class="feedback" id="context-warning" hidden></p>
+              <p id="feedback" class="feedback" role="status" hidden></p>
+              <form id="compose-form">
+                <input type="file" id="attach-input" hidden multiple aria-label="Choose attachments">
+                <div id="attachment-tray" class="attachment-tray" aria-label="Attached files" hidden></div>
+                <label class="sr-only" for="draft">Your message</label>
+                <textarea id="draft" rows="1" placeholder="Message participants…" spellcheck="true" disabled></textarea>
+                <div class="compose-toolbar">
+                  <button type="button" id="attach-files" aria-label="Attach files" title="Attach files"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"/></svg></button>
+                  <div class="participants-tools" role="group" aria-label="Include in the next turn">
+                  </div>
+                  <div class="submit-tools">
+                    <button type="button" id="stop" hidden disabled>Stop</button>
+                    <button type="submit" class="send" id="send" disabled>Send<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+                  </div>
+                </div>
+              </form>
+              <div class="composer-meta">
+                <span id="char-count" hidden></span>
+                <span class="key-hint">Shift+Enter for a new line</span>
+
+              </div>
+            </div>
+          </footer>
+        </div>
+        <aside class="inspector" id="inspector" aria-labelledby="inspector-title" hidden>
+          <div class="inspector-toolbar">
+            <div class="inspector-head"><h2 id="inspector-title">Participants</h2><button class="quiet-button" type="button" id="close-inspector" aria-label="Close participants" title="Close participants"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <div class="search-setting">
+              <span id="web-search-label">Web search</span>
+              <button type="button" class="participant-switch" id="web-search" role="switch" aria-checked="true" aria-labelledby="web-search-label" aria-description="Allow participants with web search to use it in this chat." disabled>
+                <span id="search-state">On</span><span class="track" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+          <button type="button" class="connection-action" id="connect-models" aria-haspopup="dialog">Connect models</button>
+          <div id="model-fields"></div>
+          <div class="inspector-links">
+            <button type="button" id="open-memory" aria-haspopup="dialog">Shared memory</button>
+            <button type="button" id="open-utility" aria-haspopup="dialog">Summary model<span id="utility-choice">Automatic</span></button>
+          </div>
+          <div class="inspector-foot"><button type="button" class="quiet-button" id="refresh-usage">Refresh usage</button></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+  <div class="sr-only" id="announcement" role="status"></div>
+</body>
+</html>

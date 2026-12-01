@@ -1,0 +1,59 @@
+/* Each surface supplies its design radius. At 60% smoothing the curve meets
+   each straight edge 1.6 radii from the corner and retains a 36° circular arc. */
+:where(button, select, textarea, .role-custom, .settings-pane input:not([type=checkbox]),
+       .filing-dialog input, .history-search input, .settings-action, kbd, #search-shortcut,
+       dialog, #compose-form, .message.me, .message.combined, .attachment-chip, .message-tools,
+       .diff-summary, .combine-popover, .command-options, .select-popover, .chat-menu,
+       .connection-command, .settings-inset, .filing-toast, .code-block, .prose :not(pre) > code) {
+  --corner-radius: 0px;
+  border-radius: var(--corner-radius);
+
+  /* A short edge can accommodate at most half its length per corner. */
+  --curve-radius: min(var(--corner-radius), 31.25%);
+  --reach: calc(1.6 * var(--curve-radius));
+  --a: calc(.5600525 * var(--curve-radius));
+  --ab: calc(.8400788 * var(--curve-radius));
+  --c: calc(.2139117 * var(--curve-radius));
+  --bc: calc(.4939380 * var(--curve-radius));
+  --long: calc(1.0539905 * var(--curve-radius));
+  --short: calc(.1089935 * var(--curve-radius));
+  --step: calc(.4370160 * var(--curve-radius));
+  --corner-edges:
+      hline to calc(100% - var(--reach)),
+      curve by var(--long) var(--short) with var(--a) 0 from start / var(--ab) 0 from start,
+      arc by var(--step) var(--step) of var(--curve-radius) var(--curve-radius) cw,
+      curve by var(--short) var(--long) with var(--short) var(--c) from start / var(--short) var(--bc) from start,
+      vline to calc(100% - var(--reach)),
+      curve by calc(-1 * var(--short)) var(--long) with 0 var(--a) from start / 0 var(--ab) from start,
+      arc by calc(-1 * var(--step)) var(--step) of var(--curve-radius) var(--curve-radius) cw,
+      curve by calc(-1 * var(--long)) var(--short) with calc(-1 * var(--c)) var(--short) from start / calc(-1 * var(--bc)) var(--short) from start,
+      hline to var(--reach),
+      curve by calc(-1 * var(--long)) calc(-1 * var(--short)) with calc(-1 * var(--a)) 0 from start / calc(-1 * var(--ab)) 0 from start,
+      arc by calc(-1 * var(--step)) calc(-1 * var(--step)) of var(--curve-radius) var(--curve-radius) cw,
+      curve by calc(-1 * var(--short)) calc(-1 * var(--long)) with calc(-1 * var(--short)) calc(-1 * var(--c)) from start / calc(-1 * var(--short)) calc(-1 * var(--bc)) from start,
+      vline to var(--reach),
+      curve by var(--short) calc(-1 * var(--long)) with 0 calc(-1 * var(--a)) from start / 0 calc(-1 * var(--ab)) from start,
+      arc by var(--step) calc(-1 * var(--step)) of var(--curve-radius) var(--curve-radius) cw,
+      curve by var(--long) calc(-1 * var(--short)) with var(--c) calc(-1 * var(--short)) from start / var(--bc) calc(-1 * var(--short)) from start,
+      close;
+
+  @supports (corner-shape: superellipse(1.8205)) {
+    /* A native superellipse fitted to the same curve for engines without border-shape.
+       Maximum radial deviation is under 0.18 CSS px at a 16px design radius. */
+    corner-shape: superellipse(1.8205);
+    border-radius: calc(1.6 * var(--corner-radius));
+  }
+
+  @supports (border-shape: shape(from 0 0, line to 1px 1px, close)) {
+    border-shape: shape(from var(--reach) 0, var(--corner-edges));
+  }
+  @supports not (corner-shape: superellipse(1.8205)) {
+    @supports (clip-path: shape(evenodd from 0 0, hline to 100%, close)) {
+      /* Cut only the four corner wedges. The exterior stays open for menus and focus rings. */
+      clip-path: shape(evenodd from -100vmax -100vmax, hline to calc(100% + 100vmax),
+        vline to calc(100% + 100vmax), hline to -100vmax, close,
+        move to 0 0, hline to 100%, vline to 100%, hline to 0, close,
+        move to var(--reach) 0, var(--corner-edges));
+    }
+  }
+}

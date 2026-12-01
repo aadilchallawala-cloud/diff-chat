@@ -1,0 +1,37 @@
+.diff-character {
+  display: none;
+  flex: none;
+  vertical-align: middle;
+  pointer-events: none;
+}
+html[data-characters="on"] .diff-character { display: inline-block; }
+.character-body { width: 48px; height: 48px; }
+/* The full sprite includes transparent margins around the silhouette. */
+.message { --portrait-size: 52px; }
+.character-head {
+  width: var(--portrait-size);
+  height: var(--portrait-size);
+}
+html[data-characters="on"] .message:has(> .character-head) {
+  display: grid;
+  grid-template-columns: var(--portrait-size) minmax(0, 1fr);
+  column-gap: 12px;
+  align-content: start;
+}
+.message > .character-head { grid-area: 1 / 1; grid-row-end: span var(--portrait-rows, 2); }
+.message > .byline { grid-area: 1 / 2; align-self: center; }
+.message > :not(.character-head, .byline) { grid-column: var(--reply-column, 2); }
+/* Give tables and long replies the full measure in a comparison or on a phone. */
+.diff-columns .message { --portrait-rows: 1; --reply-column: 1 / -1; }
+@media (max-width: 699px) {
+  .message { --portrait-rows: 1; --reply-column: 1 / -1; }
+}
+.model-section-head h3 { display: flex; align-items: center; gap: 8px; }
+.model-section-head h3::before {
+  content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--model-fill);
+}
+html[data-characters="on"] .model-section-head h3:has(.diff-character)::before,
+html[data-characters="on"] .message:has(> .character-head) .speaker::before { display: none; }
+html[data-characters="on"] .diff-character:not([data-ready]) {
+  background: radial-gradient(circle, var(--model-fill) 0 3px, transparent 4px);
+}

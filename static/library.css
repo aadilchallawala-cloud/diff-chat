@@ -1,0 +1,30 @@
+.history-search {
+  width: min(540px, calc(100% - 28px));
+  max-height: min(70dvh, 560px);
+  margin: min(15dvh, 110px) auto auto;
+  padding: 18px;
+  border: 1px solid var(--edge);
+  --corner-radius: 15px;
+  color: var(--ink);
+  background: var(--surface);
+  font: 14px/1.5 var(--ui);
+  overflow: auto;
+}
+.history-search::backdrop { background: rgb(12 14 18 / 29%); }
+.search-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.search-top h2 { margin: 0; font-size: 17px; font-weight: 620; letter-spacing: -.025em; }
+.history-search input {
+  width: 100%; padding: 9px 11px; border: 1px solid var(--edge); --corner-radius: 7px;
+  background: var(--paper); color: inherit; font: inherit;
+}
+.search-notice { margin: 12px 3px 4px; color: var(--metadata); font-size: 12px; }
+.search-results { padding: 0; margin: 0; list-style: none; }
+.search-hit { display: block; padding: 8px; width: 100%; text-align: left; }
+.search-title, .search-excerpt { display: block; overflow-wrap: anywhere; }
+.search-title { font-size: 14px; font-weight: 550; }
+.search-excerpt { margin-top: 2px; font-size: 13px; color: var(--secondary); }
+.search-speaker { color: var(--metadata); }
+.search-hit mark, ::highlight(transcript-match) { background: var(--selected); color: var(--ink); }
+.search-hit mark { font-weight: 650; }
+.search-more { margin: 4px 0 0; }
+.message.search-jump { outline: 1px solid var(--edge); outline-offset: 5px; }

@@ -1,0 +1,6 @@
+{
+  "timeout_seconds": 120,
+  "summary_threshold": 60000,
+  "rolling_threshold": 40000,
+  "display_name": "you"
+}

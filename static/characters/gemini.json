@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "character": "gemini",
+  "frameSize": [
+    256,
+    256
+  ],
+  "baseline": 232,
+  "atlas": {
+    "width": 1024,
+    "height": 256,
+    "webp": "gemini.webp",
+    "png": "gemini.png"
+  },
+  "states": {
+    "idle": {
+      "fps": 2.5,
+      "loop": true,
+      "staticFrame": 0,
+      "portrait": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frames": [
+        [
+          0,
+          0,
+          256,
+          256
+        ],
+        [
+          256,
+          0,
+          256,
+          256
+        ],
+        [
+          512,
+          0,
+          256,
+          256
+        ],
+        [
+          768,
+          0,
+          256,
+          256
+        ]
+      ]
+    }
+  }
+}

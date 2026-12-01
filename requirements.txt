@@ -1,0 +1,6 @@
+fastapi==0.165.0
+uvicorn==0.55.0
+keyring==25.7.0
+httpx==0.29.0
+pypdf==7.2.0
+Pillow==13.0.0
