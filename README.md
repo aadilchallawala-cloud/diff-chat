@@ -1,3 +1,17 @@
+## [Download for Mac](https://github.com/aadilchallawala-cloud/diff-chat/releases/download/v0.1.0/diff-macOS-arm64.dmg)
+
+**diff v0.1.0 · Apple silicon · macOS 15 or later**
+
+You can install and open diff without Terminal. Python comes with the app.
+
+### First open on macOS
+
+1. Open the downloaded `diff-macOS-arm64.dmg`. In the window that appears, drag **diff** onto the **Applications** folder.
+2. In Finder, open **Applications** and double-click **diff**. Apple hasn’t notarized this build. If macOS says it can’t verify diff, click **Done** to dismiss the alert.
+3. Open **Apple menu  → System Settings → Privacy & Security**. Scroll down to **Security**, find the message about **diff**, and click **Open Anyway**. Confirm when prompted. This option appears after you’ve tried opening the app.
+
+Once diff opens, right-click its Dock icon and choose **Options → Keep in Dock**. You can launch it there next time. On a work or school Mac, your administrator may restrict **Open Anyway**. [Apple’s first-open guide](https://support.apple.com/en-us/102445)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aadilchallawala-cloud/diff-chat/v0.1.0/docs/banner-dark.svg">
   <img src="https://raw.githubusercontent.com/aadilchallawala-cloud/diff-chat/v0.1.0/docs/banner.svg" width="100%" alt="diff">
@@ -15,7 +29,7 @@ In the demo, we asked whether a six-person team should try a four-day week. Clau
 
 ## Install
 
-You'll need Python 3.11 or newer and [pipx](https://pipx.pypa.io/stable/installation/). Run these commands in a terminal.
+For the **browser version** on macOS, Windows or Linux, you'll need Python 3.11 or newer and [pipx](https://pipx.pypa.io/stable/installation/). Run these commands in a terminal.
 
 ```sh
 pipx ensurepath
@@ -23,7 +37,7 @@ pipx install diff-chat
 diff-chat
 ```
 
-The last command opens diff in your browser on macOS, Windows or Linux. If your terminal can't find `diff-chat`, open a new terminal so it picks up the updated PATH. To run a source checkout, use `pipx install .` from the project folder. A signed Mac app is planned.
+The last command opens diff in your browser on macOS, Windows or Linux. If your terminal can't find `diff-chat`, open a new terminal so it picks up the updated PATH. To run a source checkout, use `pipx install .` from the project folder.
 
 ## Connect your first model
 

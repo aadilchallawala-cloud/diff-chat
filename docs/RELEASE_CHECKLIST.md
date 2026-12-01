@@ -54,7 +54,7 @@ Run from the diff-chat source checkout in Bash or zsh. Before the public launch,
     --notes-file docs/RELEASE_NOTES_v0.1.0.md
   ```
 
-  The GitHub release publishes the notes and links to the source and demo. The Python installation is the supported download for v0.1.0. A signed desktop app is planned.
+  The v0.1.0 release includes the Apple silicon DMG. The README covers first launch on macOS and installation of the browser version from PyPI.
 
 - [ ] Confirm the publish workflow passed. The build job validates the tag, builds the wheel and source distribution, and checks their metadata. The publish job exchanges its GitHub OIDC identity for a short-lived PyPI credential. [Publishing with a trusted publisher](https://docs.pypi.org/trusted-publishers/using-a-publisher/)
 
