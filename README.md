@@ -23,6 +23,14 @@ Ask once. Hear from Claude, ChatGPT, Gemini and local models in the same chat �
 [![License: MIT](https://img.shields.io/badge/license-MIT-536754)](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/LICENSE)
 [![PyPI version](https://img.shields.io/pypi/v/diff-chat?label=PyPI)](https://pypi.org/project/diff-chat/)
 
+## Launch film
+
+https://github.com/user-attachments/assets/72ba6290-07ad-4919-a419-ddc91316d76d
+
+[Download the film](https://github.com/aadilchallawala-cloud/diff-chat/releases/download/v0.1.0/diff-launch-film-1080p60.mp4) · 1 min 5 sec · 1080p at 60 fps
+
+## Chat demo
+
 ![Claude and ChatGPT discuss a four-day week and compare their answers](https://raw.githubusercontent.com/aadilchallawala-cloud/diff-chat/v0.1.0/docs/demo.gif)
 
 In the demo, we asked whether a six-person team should try a four-day week. Claude worried that staggering days off would leave just one or two people on duty. ChatGPT pointed out that with a staggered schedule, at least four people could work each day. Claude agreed it had the numbers wrong. By the second round, both backed a three-month trial, provided nobody had to work evenings or days off.
