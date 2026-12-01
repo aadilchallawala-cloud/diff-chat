@@ -21,7 +21,7 @@ Ask once. Hear from Claude, ChatGPT, Gemini and local models in the same chat â€
 
 [![CI](https://github.com/aadilchallawala-cloud/diff-chat/actions/workflows/tests.yml/badge.svg)](https://github.com/aadilchallawala-cloud/diff-chat/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-536754)](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/LICENSE)
-[![PyPI version](https://img.shields.io/pypi/v/diff-chat)](https://pypi.org/project/diff-chat/)
+[![PyPI version](https://img.shields.io/pypi/v/diff-chat?label=PyPI)](https://pypi.org/project/diff-chat/)
 
 ![Claude and ChatGPT discuss a four-day week and compare their answers](https://raw.githubusercontent.com/aadilchallawala-cloud/diff-chat/v0.1.0/docs/demo.gif)
 
