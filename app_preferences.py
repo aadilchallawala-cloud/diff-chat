@@ -61,7 +61,7 @@ class GeneralSettings(BaseModel):
     web_search: bool = True
     usage_warning: int = Field(default=20, ge=0, le=100)
     usage_refresh: int = Field(default=120, ge=30, le=3600)
-    repository: str = Field(default="", max_length=150,
+    repository: str = Field(default="aadilchallawala-cloud/diff-chat", max_length=150,
                             pattern=r"^$|^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$")
     @field_validator("display_name")
     @classmethod

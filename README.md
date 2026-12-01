@@ -1,18 +1,17 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
-  <img src="docs/banner.svg" width="100%" alt="diff">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aadilchallawala-cloud/diff-chat/v0.1.0/docs/banner-dark.svg">
+  <img src="https://raw.githubusercontent.com/aadilchallawala-cloud/diff-chat/v0.1.0/docs/banner.svg" width="100%" alt="diff">
 </picture>
 
 Ask once. Hear from Claude, ChatGPT, Gemini and local models in the same chat — on the plans you already pay for.
 
 [![CI](https://github.com/aadilchallawala-cloud/diff-chat/actions/workflows/tests.yml/badge.svg)](https://github.com/aadilchallawala-cloud/diff-chat/actions/workflows/tests.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-536754)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-536754)](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/LICENSE)
 [![PyPI version](https://img.shields.io/pypi/v/diff-chat)](https://pypi.org/project/diff-chat/)
 
-<!-- I’ll record the real conversation and replace docs/demo.gif before publishing. -->
-![Conversation demo](docs/demo.gif)
+![Claude and ChatGPT discuss a four-day week and compare their answers](https://raw.githubusercontent.com/aadilchallawala-cloud/diff-chat/v0.1.0/docs/demo.gif)
 
-Say your six-person team is considering a four-day week. Ask Claude and ChatGPT to pick a side. If one makes a convincing case, click **Challenge** on that reply and let the other model question it. Both can read the exchange, so your next message can be as simple as “What would change your mind?”
+In the demo, we asked whether a six-person team should try a four-day week. Claude worried that staggering days off would leave just one or two people on duty. ChatGPT pointed out that with a staggered schedule, at least four people could work each day. Claude agreed it had the numbers wrong. By the second round, both backed a three-month trial, provided nobody had to work evenings or days off.
 
 ## Install
 
@@ -58,7 +57,7 @@ You can attach a document or a supported image, edit a question, retry a reply, 
 
 `diff-chat` starts a server on `127.0.0.1`. The private link it opens contains a fresh token that protects the API and the live reply stream.
 
-For Claude, ChatGPT and Gemini, diff runs the provider's official CLI in an empty temporary folder with file and shell tools restricted. Web search is available where the provider supports it. A CLI that can resume a session gets the new messages since its last turn. When a conversation gets long, diff can use a cheaper model of your choice to summarize it. Local connects to Ollama on your computer and lists the models you've installed. [Adapter details](docs/cli-adapters.md)
+For Claude, ChatGPT and Gemini, diff runs the provider's official CLI in an empty temporary folder with file and shell tools restricted. Web search is available where the provider supports it. A CLI that can resume a session gets the new messages since its last turn. When a conversation gets long, diff can use a cheaper model of your choice to summarize it. Local connects to Ollama on your computer and lists the models you've installed. [Adapter details](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/docs/cli-adapters.md)
 
 ## Privacy
 
@@ -77,8 +76,8 @@ Unofficial. Not affiliated with or endorsed by Anthropic, OpenAI, or Google.
 
 ## Contributing
 
-To run the tests or make a change, start with [Contributing](CONTRIBUTING.md). For a new participant, see the [adapter guide](adapters/README.md). Please report vulnerabilities through the [security policy](SECURITY.md).
+To run the tests or make a change, start with [Contributing](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/CONTRIBUTING.md). For a new participant, see the [adapter guide](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/adapters/README.md). Please report vulnerabilities through the [security policy](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/SECURITY.md).
 
 ## License
 
-diff is [MIT licensed](LICENSE). The fonts and bundled libraries have their own [third-party notices](static/vendor/LICENSES.txt). [Character credits](static/characters/CREDITS.md)
+diff is [MIT licensed](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/LICENSE). The fonts and bundled libraries have their own [third-party notices](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/static/vendor/LICENSES.txt). [Character credits](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/static/characters/CREDITS.md)
