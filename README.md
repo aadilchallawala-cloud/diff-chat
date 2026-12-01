@@ -25,9 +25,9 @@ Ask once. Hear from Claude, ChatGPT, Gemini and local models in the same chat 鈥
 
 ## Launch film
 
-https://github.com/user-attachments/assets/72ba6290-07ad-4919-a419-ddc91316d76d
+https://github.com/user-attachments/assets/3dddf8bb-e564-4540-9f71-02f4c8f0ce3d
 
-[Download the film](https://github.com/aadilchallawala-cloud/diff-chat/releases/download/v0.1.0/diff-launch-film-1080p60.mp4) 路 1 min 5 sec 路 1080p at 60 fps
+[Download the film](https://github.com/aadilchallawala-cloud/diff-chat/releases/download/v0.1.0/diff-launch-film-1080p60.mp4) 路 59 sec 路 1080p at 60 fps
 
 ## Chat demo
 
