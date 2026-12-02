@@ -15,8 +15,7 @@ import tempfile
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
-from runtime_paths import find_cli
-from runtime_paths import cli_path
+from runtime_paths import cli_candidates, cli_path, find_cli
 
 
 class ModelError(Exception):
@@ -65,10 +64,13 @@ def _session_exists(directory, model, session_id):
 # and Claude's automatic @file attachments are version-specific.
 VERSIONS = {"claude": "2.1.280 (Claude Code)", "gpt": "codex-cli 0.166.0"}
 LEGACY_CLAUDE = "2.1.202 (Claude Code)"
+CLAUDE_NPM_PACKAGE = "@anthropic-ai/claude-code@2.1.280"
 INSTALL = {
-    "claude": "npm install -g @anthropic-ai/claude-code@2.1.280",
+    "claude": f"npm install -g {CLAUDE_NPM_PACKAGE}",
     "gpt": "npm install -g @openai/codex@0.166.0",
 }
+CLAUDE_NPM_REPAIR = ("npm install -g --allow-scripts=@anthropic-ai/claude-code "
+                     f"--ignore-scripts=false --include=optional {CLAUDE_NPM_PACKAGE}")
 LOGIN = {"claude": "claude auth login --claudeai", "gpt": "codex login"}
 CODEX_DISABLE = (
     "shell_tool unified_exec view_image shell_snapshot code_mode code_mode_only "
@@ -187,6 +189,45 @@ class _Invocation:
         except BaseException:
             await _terminate(process)
             raise
+
+
+def subscription_paths(model):
+    if model == "claude":
+        return list(cli_candidates("claude"))
+    binary = find_cli("codex")
+    return [binary] if binary else []
+
+
+async def _reported_version(call, timeout=None):
+    try:
+        async with asyncio.timeout(timeout):
+            code, raw = await call.execute(["--version"])
+    except (OSError, TimeoutError):
+        return ""
+    version = raw.decode(errors="replace").strip()
+    return version if not code and version.isprintable() and len(version) <= 120 else ""
+
+
+def incomplete_claude_install(call):
+    return b"claude native binary not installed" in call.stderr.lower()
+
+
+async def checked_installation(primary, model, alternatives, *, allow_legacy=False):
+    """Use the exact verified release even when another install shadows it on PATH."""
+    version = await _reported_version(primary, 3 if alternatives else None)
+    fallback = primary, version
+    if version == VERSIONS[model]:
+        return fallback
+    for path in alternatives:
+        other = _Invocation(path, primary.cwd, primary.env)
+        reported = await _reported_version(other, 3)
+        if reported == VERSIONS[model]:
+            return other, reported
+        if allow_legacy and reported == LEGACY_CLAUDE and fallback[1] != LEGACY_CLAUDE:
+            fallback = other, reported
+        elif not allow_legacy and incomplete_claude_install(other) and not incomplete_claude_install(fallback[0]):
+            fallback = other, reported
+    return fallback
 
 
 CLAUDE_CONTROL = [
@@ -311,24 +352,23 @@ async def run_cli(adapter, framing: str, transcript: str, timeout: int,
         except OSError as error:
             raise ModelError("Could not access this app's private CLI session directory.") from error
     name = adapter.cli_name
-    binary = find_cli(name)
-    if not binary:
+    paths = subscription_paths(model)
+    if not paths:
         raise ModelError(f"{name} is missing from PATH. Install with {INSTALL[model]}.")
 
     with tempfile.TemporaryDirectory(prefix="transcript-") as temporary:
         root = Path(temporary).resolve()
         cwd = root / "workspace"
         cwd.mkdir()
-        call = _Invocation(str(Path(binary).absolute()), cwd, _environment(root, model))
+        call = _Invocation(paths[0], cwd, _environment(root, model))
         confirmed_id = None
         credential_links = []
 
         async def invoke():
-            nonlocal confirmed_id
-            code, version = await call.execute(["--version"])
-            installed = version.decode(errors="replace").strip()
+            nonlocal call, confirmed_id
+            call, installed = await checked_installation(call, model, paths[1:], allow_legacy=model == "claude")
             legacy = model == "claude" and installed == LEGACY_CLAUDE
-            if code or (installed != VERSIONS[model] and not legacy):
+            if installed != VERSIONS[model] and not legacy:
                 raise ModelError(f"This app verified tool isolation with {VERSIONS[model]}. "
                                  f"Install with {INSTALL[model]}.", _tail(call.stderr))
             args, prompt, native, target_id = await adapter.command(

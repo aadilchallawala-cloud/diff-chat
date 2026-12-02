@@ -12,6 +12,7 @@ from unittest.mock import AsyncMock, patch
 import httpx
 import app
 import api_fallback
+from adapters import _cli
 from adapters import REGISTRY, ModelError
 from adapters.gemini import login_argv
 import connection_handoff
@@ -28,6 +29,47 @@ class ConnectionTests(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.object(storage, "CHAT_DIR", Path(self.enterContext(TemporaryDirectory())) / "chats"))
         self.enterContext(patch.object(setup_status, "_snapshot", {}))
         self.enterContext(patch.object(app, "model_catalog", None))
+
+    async def test_claude_recheck_login_and_usage_follow_new_npm_install(self):
+        paths = ["older"]
+        signed_in = False
+        native_installed = False
+        async def execute(call, args, prompt=None):
+            if args == ["--version"]:
+                if call.binary == "older":
+                    return 0, _cli.LEGACY_CLAUDE.encode()
+                if not native_installed:
+                    call.stderr.extend(b"Error: claude native binary not installed.\n")
+                    return 1, b""
+                return 0, _cli.VERSIONS["claude"].encode()
+            self.assertEqual(call.binary, "npm install/claude")
+            if "auth" in args:
+                return 0, json.dumps({"loggedIn": signed_in, "authMethod": "claude.ai",
+                                      "apiProvider": "firstParty"}).encode()
+            self.assertIn("get_usage", prompt)
+            limits = {"rate_limits": {"five_hour": {"utilization": 20}}}
+            return 0, json.dumps({"type": "control_response", "response": {"request_id": "plan-usage",
+                                  "subtype": "success", "response": limits}}).encode()
+
+        with (patch.object(_cli, "cli_candidates", side_effect=lambda name: iter(paths)),
+              patch.object(_cli._Invocation, "execute", execute)):
+            row = await setup_status.check("claude")
+            self.assertEqual((row["status"], row["path"], row["version"]), ("update", "older", _cli.LEGACY_CLAUDE))
+            paths.append("npm install/claude")
+            broken = await setup_status.check("claude")
+            self.assertEqual((broken["status"], broken["path"]), ("repair", paths[1]))
+            self.assertIn("--allow-scripts=@anthropic-ai/claude-code", broken["command"])
+            native_installed = True
+            login = await setup_status.check("claude")
+            self.assertEqual((login["status"], login["path"], login["action"]["id"]), ("login", paths[1], "login"))
+            self.assertIn(paths[1], login["command"])
+            with patch.object(setup_status, "open_terminal") as terminal:
+                await setup_status.launch_setup("claude", "login")
+                self.assertEqual(terminal.call_args.args[0].argv, (paths[1], "auth", "login", "--claudeai"))
+            signed_in = True
+            self.assertEqual((await setup_status.check("claude"))["status"], "ready")
+            usage = await REGISTRY["claude"].usage()
+            self.assertEqual(usage["windows"][0]["remaining_percent"], 80)
 
     async def test_disconnect_blocks_each_transport_until_reconnected(self):
         for name, adapter in REGISTRY.items():

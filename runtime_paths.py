@@ -2,7 +2,6 @@
 import os
 import platform
 from pathlib import Path
-import shutil
 import sys
 import tempfile
 
@@ -89,12 +88,36 @@ def use_source_library(root):
     return path
 
 
+def _npm_prefix_bin(home):
+    """Finder doesn't inherit a terminal's npm prefix. Read only the prefix setting."""
+    prefix = os.environ.get('npm_config_prefix') or os.environ.get('NPM_CONFIG_PREFIX')
+    if not prefix:
+        config = user_directory('npm_config_userconfig', user_directory('NPM_CONFIG_USERCONFIG', home / '.npmrc'))
+        try:
+            if config.is_file():
+                with config.open(encoding='utf-8', errors='replace') as lines:
+                    for line in lines:
+                        key, sep, value = line.partition('=')
+                        if sep and key.strip().lower() == 'prefix':
+                            prefix = value.strip().strip('"').strip("'")
+        except OSError:
+            pass
+    if prefix:
+        expanded = os.path.expandvars(prefix)
+        folder = home / expanded[2:] if expanded.startswith('~/') else Path(expanded)
+        if folder.is_absolute():
+            return folder if os.name == 'nt' else folder / 'bin'
+    return None
+
+
 def cli_path():
     """Finder does not load shell startup scripts. Keep Node on PATH for npm shims."""
     inherited = os.environ.get('PATH', os.defpath)
     folders = [Path(p.strip('"')) for p in inherited.split(os.pathsep) if os.path.isabs(p.strip('"'))]
     home = Path.home()
     folders.append(home / '.local' / 'bin')
+    if npm_bin := _npm_prefix_bin(home):
+        folders.append(npm_bin)
     if os.name == 'nt':
         if os.environ.get('APPDATA') and Path(os.environ['APPDATA']).is_absolute():
             folders.append(Path(os.environ['APPDATA']) / 'npm')
@@ -159,30 +182,41 @@ def cli_override(name, candidate):
     return str(path) if path.is_file() and os.access(path, os.X_OK) else None
 
 
-def find_cli(name):
+def cli_candidates(name):
+    """Yield executable paths in launcher order. A saved CLI path is an explicit choice."""
     import app_preferences
     from adapters import REGISTRY
     provider = next((p.id for p in REGISTRY.values() if p.cli_name == name), None)
     override = app_preferences.get().get(provider, {}).get("cli_path") if provider else None
     if override:
-        return cli_override(name, override)
-    return autodetect_cli(name)
+        if selected := cli_override(name, override):
+            yield selected
+        return
+    yield from _installed_clis(name)
 
 
-def autodetect_cli(name):
+def _installed_clis(name):
+    seen = set()
     if name in {'claude', 'agy'}:
         local = data_root() / '.runtime' / (name + '.exe' if os.name == 'nt' else name)
         if local.is_file() and os.access(local, os.X_OK):
-            return str(local)
-    if os.name == 'nt':
-        # shutil.which on Python 3.11 prepends the current working directory on Windows.
-        for directory in cli_path().split(os.pathsep):
-            for suffix in ('.exe', '.cmd'):
-                found = windows_program(Path(directory) / (name + suffix), name)
-                if found:
-                    return found
-        return None
-    return shutil.which(name, path=cli_path())
+            seen.add(os.path.realpath(local))
+            yield str(local)
+    # Only search absolute directories, including on Windows where shutil.which
+    # may insert the current working directory.
+    suffixes = ('.exe', '.cmd') if os.name == 'nt' else ('',)
+    for directory in cli_path().split(os.pathsep):
+        for suffix in suffixes:
+            found = cli_override(name, Path(directory) / (name + suffix))
+            if found:
+                target = os.path.realpath(found)
+                if target not in seen:
+                    seen.add(target)
+                    yield found
+
+
+def find_cli(name):
+    return next(cli_candidates(name), None)
 
 
 if __name__ == '__main__':

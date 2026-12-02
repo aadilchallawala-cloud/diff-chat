@@ -81,11 +81,11 @@ class PreferenceTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn('haiku', selected[1]['model'])
 
     async def test_connection_status_does_not_start_a_model(self):
-        self.enterContext(patch.object(setup_status, 'find_cli', return_value=None))
+        self.enterContext(patch.object(setup_status, 'subscription_paths', return_value=[]))
         missing = await setup_status.check('gpt')
         self.assertEqual(missing['status'], 'missing')
         self.assertIn('npm', missing['command'])
-        with patch.object(setup_status, 'find_cli', return_value='/isolated/claude'), patch.object(
+        with patch.object(setup_status, 'subscription_paths', return_value=['/isolated/claude']), patch.object(
                 setup_status._Invocation, 'execute', AsyncMock(return_value=(0, setup_status.VERSIONS['claude'].encode()))), patch.object(
                 setup_status, '_check_login', new_callable=AsyncMock) as status:
             self.assertEqual((await setup_status.check('claude'))['status'], 'ready')

@@ -81,6 +81,21 @@
       const head = element("div", "connection-title");
       head.append(element("h3", "", names[provider]));
       row.append(head, element("p", "", item.hint));
+      if (item.edit_path) {
+        if (item.path) {
+          const detail = element("p", "connection-path");
+          const detected = item.version ? "Found " + item.version + " at " : "Checked ";
+          detail.append(detected, element("code", "", item.path));
+          row.append(detail);
+        }
+        const choose = element("button", "connection-action", "Set CLI path");
+        choose.type = "button";
+        choose.onclick = async () => {
+          await window.openDiffSettings("Models");
+          byId("settings-window").querySelector('[data-participant="' + provider + '"] input[aria-label="CLI path"]')?.focus();
+        };
+        head.append(choose);
+      }
       if (item.status === "ready") {
         head.append(element("span", "connection-ready", "Connected"));
         pending.delete(provider);

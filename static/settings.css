@@ -99,6 +99,8 @@
 .connection-notice:empty {display:none;}
 #connections-panel .connection-row {padding:12px 0;}
 #connections-panel .connection-row p {margin-top:4px;}
+.connection-path {overflow-wrap:anywhere;}
+.connection-path code {font:400 11px/1.5 var(--mono);user-select:all;}
 
 .settings-mobile-nav {display:none;}
 @media(max-width:599px) {

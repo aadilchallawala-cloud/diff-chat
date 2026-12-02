@@ -5,9 +5,33 @@ import unittest
 from unittest.mock import patch
 
 import runtime_paths
+import app_preferences
 
 
 class CLIPathTests(unittest.TestCase):
+    def test_finder_discovers_new_npm_prefix_and_respects_explicit_override(self):
+        with TemporaryDirectory() as temp:
+            home = Path(temp)
+            native, npm = home / 'native', home / 'node tools'
+            suffix = '.exe' if os.name == 'nt' else ''
+            first = native / ('claude' + suffix)
+            second = (npm if os.name == 'nt' else npm / 'bin') / ('claude' + suffix)
+            native.mkdir()
+            first.touch(mode=0o700)
+            settings = {'claude': {'cli_path': ''}}
+            with (patch.dict(os.environ, {'PATH': str(native), 'TRANSCRIPT_DATA_ROOT': temp}, clear=True),
+                  patch.object(Path, 'home', return_value=home),
+                  patch.object(app_preferences, 'get', return_value=settings)):
+                self.assertEqual(next(runtime_paths.cli_candidates('claude')), str(first))
+                second.parent.mkdir(parents=True)
+                second.touch(mode=0o700)
+                (home / '.npmrc').write_text('prefix="~/node tools"\n', encoding='utf-8')
+                self.assertEqual(list(runtime_paths.cli_candidates('claude'))[:2], [str(first), str(second)])
+                settings['claude']['cli_path'] = str(first)
+                self.assertEqual(list(runtime_paths.cli_candidates('claude')), [str(first)])
+                first.unlink()
+                self.assertEqual(list(runtime_paths.cli_candidates('claude')), [])
+
     def test_relative_platform_directory_cannot_put_private_data_in_the_checkout(self):
         with TemporaryDirectory() as temp, patch.dict(os.environ, XDG_DATA_HOME="relative"):
             fallback = Path(temp) / "data"

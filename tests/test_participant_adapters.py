@@ -23,7 +23,7 @@ class RegistryTests(unittest.IsolatedAsyncioTestCase):
     async def test_registry_and_missing_clients(self):
         self.assertEqual(list(adapters.REGISTRY)[:4], ["claude", "gpt", "gemini", "local"])
         self.assertEqual([p["id"] for p in adapters.participant_info()], list(adapters.REGISTRY))
-        with patch.object(setup_status, "find_cli", return_value=None), patch.object(gemini, "find_cli", return_value=None):
+        with patch.object(setup_status, "subscription_paths", return_value=[]), patch.object(gemini, "find_cli", return_value=None):
             for name in ("claude", "gpt", "gemini"):
                 with self.subTest(name=name):
                     self.assertEqual((await adapters.REGISTRY[name].detect())["status"], "missing")
@@ -39,7 +39,7 @@ class RegistryTests(unittest.IsolatedAsyncioTestCase):
         # Exercise the first-run endpoint as a whole with an empty library and no binaries.
         with (tempfile.TemporaryDirectory() as directory,
               patch("storage.CHAT_DIR", Path(directory) / "chats"),
-              patch("runtime_paths.autodetect_cli", return_value=None),
+              patch("runtime_paths._installed_clis", return_value=[]),
               patch.object(local, "client", side_effect=offline),
               patch.object(setup_status, "_snapshot", {})):
             rows = await setup_status.status(refresh=True)

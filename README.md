@@ -60,6 +60,8 @@ You can start with one. Setup shows which tools diff found and how to install an
 
 Have Claude Pro? Add a free ChatGPT account for the full experience.
 
+If diff still asks you to install Claude after an npm install on a Mac, run `"$(npm prefix -g)/bin/claude" --version` in Terminal. If it prints `2.1.280 (Claude Code)`, run `echo "$(npm prefix -g)/bin/claude"` and paste the path into **Settings → Models → Claude → CLI path**. Then choose **Check again** in **Connect models**.
+
 ## In a chat
 
 Click the names beside the message box to choose who replies. To ask just Claude, start your message with `@claude`. You can choose a model and role for each participant, and set the reasoning level where the provider supports it.
