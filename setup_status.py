@@ -1,6 +1,8 @@
 """Readiness checks using the same subscription logins the chat adapters require."""
 import asyncio
+import os
 from pathlib import Path
+import shlex
 import subprocess
 import tempfile
 import time
@@ -8,13 +10,10 @@ import time
 from fastapi import APIRouter, HTTPException, Request
 from connection_handoff import open_terminal
 import private_store
-from adapters import VERSIONS, supported_version, LOGIN, ModelError, _Invocation, _check_login, _environment, _prepare_codex
-from adapters._cli import SetupRequired
-from probe import find_cli
+from adapters import INSTALL, VERSIONS, LOGIN, supported_version, ModelError, _Invocation, _check_login, _environment, _prepare_codex
+from adapters._cli import CLAUDE_NPM_REPAIR, SetupRequired, checked_installation, incomplete_claude_install, subscription_paths
 
 router = APIRouter()
-INSTALL = {"claude": "npm install -g @anthropic-ai/claude-code@2.1.280",
-           "gpt": "npm install -g @openai/codex@0.166.0"}
 _lock = asyncio.Lock()
 _last = 0.0
 _snapshot = {}
@@ -29,10 +28,15 @@ def ping(request: Request):
 
 
 async def check_subscription(provider):
-    path = find_cli("claude" if provider == "claude" else "codex")
-    if not path:
-        return {"status": "missing", "hint": "Install the CLI", "command": INSTALL[provider]}
-    details = {"path": str(path), "version": None}
+    paths = subscription_paths(provider)
+    if not paths:
+        import app_preferences
+        saved = app_preferences.get().get(provider, {}).get("cli_path")
+        if saved:
+            return {"status": "unavailable", "path": saved, "edit_path": True,
+                    "hint": "The saved CLI path is unavailable. Update it or clear it to search again."}
+        return {"status": "missing", "hint": "Install the CLI", "command": INSTALL[provider], "edit_path": True}
+    details = {"path": paths[0], "version": None}
     try:
         async with asyncio.timeout(8):
             with tempfile.TemporaryDirectory(prefix="transcript-check-") as directory:
@@ -45,11 +49,21 @@ async def check_subscription(provider):
                     home = root / "codex"
                     home.mkdir(mode=0o700)
                     env["CODEX_HOME"] = str(home)
-                call = _Invocation(path, cwd, env)
-                code, output = await call.execute(["--version"])
-                details["version"] = output.decode(errors="replace").strip()[:120]
-                if code or not supported_version(provider, details["version"]):
-                    return {**details, "status": "update", "hint": "Install the supported version", "command": INSTALL[provider]}
+                call, version = await checked_installation(_Invocation(paths[0], cwd, env), provider, paths[1:])
+                details.update(path=call.binary, version=version or None)
+                if not version:
+                    if provider == "claude" and incomplete_claude_install(call):
+                        return {**details, "status": "repair", "edit_path": True,
+                                "hint": "npm installed the Claude launcher, but its executable is missing. Run this once, then choose Check again.",
+                                "command": CLAUDE_NPM_REPAIR}
+                    return {**details, "status": "unavailable", "edit_path": True,
+                            "hint": "diff found the CLI but couldn’t start it to check its version.",
+                            "command": INSTALL[provider]}
+                if not supported_version(provider, version):
+                    needed = VERSIONS[provider] + (" or later" if provider == "claude" else "")
+                    return {**details, "status": "update", "edit_path": True,
+                            "hint": f"diff needs {needed}. Install it or choose another CLI path.",
+                            "command": INSTALL[provider]}
                 if provider == "gpt":
                     await _prepare_codex(call, original)
                 else:
@@ -58,7 +72,12 @@ async def check_subscription(provider):
     except SetupRequired as error:
         return {**details, "status": "setup", "hint": str(error), "command": None}
     except ModelError:
-        return {**details, "status": "login", "hint": "Sign in with your subscription", "command": LOGIN[provider]}
+        command = LOGIN[provider]
+        if provider == "claude":
+            binary = details["path"]
+            quoted = "& '" + binary.replace("'", "''") + "'" if os.name == "nt" else shlex.quote(binary)
+            command = quoted + " auth login --claudeai"
+        return {**details, "status": "login", "hint": "Sign in with your subscription", "command": command}
     except (TimeoutError, OSError, ExceptionGroup):
         return {**details, "status": "unavailable", "hint": "Couldn’t check the local CLI. Try checking again.", "command": None}
 
@@ -70,7 +89,7 @@ async def check(provider):
                 "action": {"id": "reconnect", "label": "Reconnect"}}
     adapter = REGISTRY[provider]
     row = await adapter.detect()
-    if action := adapter.setup_action(row["status"]):
+    if action := adapter.checked_setup_action(row):
         return dict(row, action={"id": action.id, "label": action.label})
     return row
 
@@ -92,7 +111,7 @@ async def launch_setup(provider: str, action_id: str):
     if private_store.is_disconnected(provider):
         raise HTTPException(409, "Reconnect this participant in diff first.")
     row = await adapter.detect()
-    action = adapter.setup_action(row["status"])
+    action = adapter.checked_setup_action(row)
     if not action or action.id != action_id or private_store.is_disconnected(provider):
         raise HTTPException(409, "Connection status changed. Choose Check again.")
     try:
@@ -117,7 +136,8 @@ async def status(refresh: bool = False):
         if (not _snapshot or requested - _last >= 60 or (refresh and requested > _last)
                 or cached_off != set(disconnected_participants())):
             from adapters import REGISTRY
+            started = time.monotonic()
             values = await asyncio.gather(*(check(name) for name in REGISTRY))
             _snapshot = dict(zip(REGISTRY, values))
-            _last = time.monotonic()
+            _last = started
         return _snapshot

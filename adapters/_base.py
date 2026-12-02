@@ -31,6 +31,9 @@ class Participant:
         """Optional interactive action for the verified connection status."""
         return None
 
+    def checked_setup_action(self, row):
+        return self.setup_action(row["status"])
+
     async def list_models(self):
         raise NotImplementedError
 
@@ -49,12 +52,15 @@ class CliParticipant(Participant):
     streaming = True
     login_args = ()
 
-    def setup_action(self, status):
+    def setup_action(self, status, path=None):
         from connection_handoff import SetupAction
         from runtime_paths import find_cli
-        if status == "login" and self.login_args and (binary := find_cli(self.cli_name)):
+        if status == "login" and self.login_args and (binary := path or find_cli(self.cli_name)):
             return SetupAction("login", "Connect " + self.label, (binary, *self.login_args))
         return None
+
+    def checked_setup_action(self, row):
+        return self.setup_action(row["status"], row.get("path"))
 
     def capabilities(self):
         return dict(streaming=self.streaming, sessions=True, reasoning_levels=True, web_search=True,

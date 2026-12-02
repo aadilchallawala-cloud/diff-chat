@@ -68,6 +68,8 @@ class ParticipantMatrixTests(IsolatedAsyncioTestCase):
     async def matrix(self, selected):
         chat = await self.action("send", selected[::-1], text="Where should we meet?")
         self.assertEqual([s["speaker"] for s in chat.slots], selected)
+        for call in self.model.await_args_list:
+            self.assertIn(app.VISUAL_INSTRUCTIONS, call.args[1])
         records = chat.chat["messages"]
         self.assertEqual([m["speaker"] for m in records], ["me", *selected])
         local_call = next(call for call in self.model.await_args_list if call.args[0] == "local")

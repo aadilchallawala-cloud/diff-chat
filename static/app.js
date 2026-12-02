@@ -161,15 +161,25 @@ function wrapTable(table) {
   scrollableTables.observe(scroller);
 }
 
-function fillProse(node, content) {
+function fillProse(node, content, interactive = false) {
   for (const oldTable of node.querySelectorAll(".table-scroll")) scrollableTables.unobserve(oldTable);
   node.innerHTML = markdown.render(content);
+  for (const table of node.querySelectorAll("table")) wrapTable(table);
+  let visualCount = 0;
   for (const pre of node.querySelectorAll("pre")) {
     const code = pre.querySelector("code");
     if (!code) continue;
     const languageClass = Array.from(code.classList).find((name) => name.startsWith("language-"));
     const language = languageClass ? languageClass.slice(9) : "";
     const text = code.textContent;
+    if (interactive && language === "diff-ui" && visualCount < 4) {
+      const figure = replyVisuals.render(text);
+      if (figure) {
+        pre.replaceWith(figure);
+        visualCount++;
+        continue;
+      }
+    }
     // A large pasted log can use the ordinary, unhighlighted code display.
     if (language && text.length <= 100000 && window.hljs?.getLanguage(language)) {
       code.innerHTML = window.hljs.highlight(text, { language, ignoreIllegals: true }).value;
@@ -183,13 +193,11 @@ function fillProse(node, content) {
     pre.replaceWith(wrapper);
     wrapper.append(tools, pre);
   }
-  for (const table of node.querySelectorAll("table")) wrapTable(table);
 }
 
 // Batch partial events into readable chunks. Completed Markdown blocks are typeset once.
 function streamProse(record, text) {
-  if (!record.stream || !text.startsWith(record.stream.shown)) {
-    clearTimeout(record.stream?.timer);
+  if (!record.stream) {
     record.prose.replaceChildren();
     record.stream = {shown: "", pending: "", fixed: 0, tail: element("div", "stream-tail"), timer: 0};
     record.prose.append(record.stream.tail);
@@ -200,7 +208,14 @@ function streamProse(record, text) {
   function paint() {
     stream.timer = 0;
     if (record.stream !== stream || !record.article.isConnected) return;
-    const value = stream.pending;
+    const value = visualData.streamText(stream.pending, markdown);
+    if (!value.startsWith(stream.shown)) {
+      stream.shown = "";
+      stream.fixed = 0;
+      stream.tail.replaceChildren();
+      record.prose.replaceChildren(stream.tail);
+    }
+    if (value === stream.shown) return;
     // Keep an open code fence intact even when it contains blank lines.
     const rest = value.slice(stream.fixed);
     let boundary = rest.lastIndexOf("\n\n");
@@ -880,14 +895,17 @@ function updateRecord(record, entry) {
   record.searchedWeb = entry.searched_web === true;
   record.duration = entry.duration_ms;
   renderElapsed(record);
-  const textChanged = text !== record.rawText;
+  const interactive = registry.has(speaker) && !error;
+  const proseKey = [chat.id, entry.message_id || "", speaker, interactive].join("/");
+  const textChanged = text !== record.rawText || proseKey !== record.proseKey;
+  record.proseKey = proseKey;
   const streaming = Boolean(entry.status === "thinking" && text && !error);
   if (streaming && textChanged) {
     streamProse(record, text);
   } else if (!streaming && (textChanged || record.stream)) {
     clearTimeout(record.stream?.timer);
     record.stream = null;
-    fillProse(record.prose, text);
+    fillProse(record.prose, text, interactive);
   }
   record.rawText = text;
   const sources = Array.isArray(entry.sources) ? entry.sources : [];

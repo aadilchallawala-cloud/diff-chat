@@ -60,9 +60,20 @@ You can start with one. Setup shows which tools diff found and how to install an
 
 Have Claude Pro? Add a free ChatGPT account for the full experience.
 
+If diff still asks you to install Claude after an npm install on a Mac, paste these two lines into Terminal to check the installed package.
+
+```sh
+claude_path="$(npm root -g)/@anthropic-ai/claude-code/bin/claude.exe"
+"$claude_path" --version && printf '%s' "$claude_path" | pbcopy
+```
+
+If you see `2.1.280 (Claude Code)`, the path is on your clipboard. Paste it into **Settings → Models → Claude → CLI path**, press **Tab** to save, then choose **Check again** in **Connect models**.
+
 ## In a chat
 
 Click the names beside the message box to choose who replies. To ask just Claude, start your message with `@claude`. You can choose a model and role for each participant, and set the reasoning level where the provider supports it.
+
+Replies can include a chart, a step-by-step diagram, or a calculator you can adjust. Try asking “A bike rental costs $5 plus $3 an hour. Give me a slider for up to 8 hours.” Moving the slider updates the price on your computer without sending another message.
 
 | After a round | What happens |
 | --- | --- |

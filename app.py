@@ -44,6 +44,7 @@ import conversation_actions as actions
 log = logging.getLogger("uvicorn.error")
 MODELS = tuple(REGISTRY)
 SETTINGS = storage.SETTINGS
+VISUAL_INSTRUCTIONS = (storage.ROOT / "prompts" / "interactive_replies.md").read_text(encoding="utf-8").strip()
 MENTION = re.compile(r"^@(" + "|".join(re.escape(key) for key in REGISTRY) + r")(?![\w-])", re.IGNORECASE)
 runs = {}
 active = {}
@@ -190,6 +191,8 @@ def framing(model, kind, selection=None, web_search=False, participants=()):
             "used with ordinary Markdown links, [source title](https://...), next to the claims they support. "
             "If search fails, say so."
         )
+    if kind != "summary":
+        instruction += "\n\n" + VISUAL_INSTRUCTIONS
     return instruction
 
 

@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 
 from adapters import CLAUDE_CONTROL, ModelError, supported_version, _check_login, _environment, _Invocation
-from probe import find_cli
+from adapters._cli import checked_installation, subscription_paths
 
 
 WINDOW_NAMES = {
@@ -64,8 +64,8 @@ def _read_windows(report):
 
 
 async def get_claude_usage():
-    binary = find_cli("claude")
-    if not binary:
+    paths = subscription_paths("claude")
+    if not paths:
         return _result([], "Install Claude Code to check its subscription limits.")
     try:
         async with asyncio.timeout(12):
@@ -73,9 +73,9 @@ async def get_claude_usage():
                 root = Path(td)
                 cwd = root / "workspace"
                 cwd.mkdir()
-                call = _Invocation(binary, cwd, _environment(root, "claude"))
-                code, version = await call.execute(["--version"])
-                if code or not supported_version("claude", version.decode(errors="replace").strip()):
+                primary = _Invocation(paths[0], cwd, _environment(root, "claude"))
+                call, version = await checked_installation(primary, "claude", paths[1:])
+                if not supported_version("claude", version):
                     return _result([], "Subscription usage requires the app’s verified Claude Code version or later.")
                 await _check_login(call, "claude")
                 # This aggregate switch also suppresses the requested account-usage fetch.

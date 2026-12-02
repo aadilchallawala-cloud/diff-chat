@@ -23,7 +23,8 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
 
         async def execute(call, args, prompt=None, on_line=None, on_submit=None):
             if args == ["--version"]:
-                return 0, adapters.VERSIONS["claude"].encode()
+                return 0, (_cli.LEGACY_CLAUDE if call.binary == "older" else adapters.VERSIONS["claude"]).encode()
+            self.assertEqual(call.binary, "fixture")
             self.assertEqual(call.cwd.name, "workspace")
             self.assertEqual(list(call.cwd.iterdir()), [])
             config = Path(call.env["CLAUDE_CONFIG_DIR"])
@@ -45,7 +46,7 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
                 await on_line(json.dumps(event).encode())
             return 0, b""
 
-        with patch.object(_cli, "find_cli", return_value="fixture"), \
+        with patch.object(_cli, "subscription_paths", return_value=["older", "fixture"]), \
              patch.object(claude, "_check_login", AsyncMock()), \
              patch.object(adapters._Invocation, "execute", execute):
             for frame, delta, search in [("frame one", "first message", False), ("new frame", "delta", True)]:
@@ -60,7 +61,7 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_missing_session_stops_before_cli_lookup(self):
         for model in ("claude", "gpt"):
-            with self.subTest(model=model), patch.object(_cli, "find_cli", side_effect=AssertionError("CLI invoked")):
+            with self.subTest(model=model), patch.object(_cli, "subscription_paths", side_effect=AssertionError("CLI invoked")):
                 with self.assertRaises(adapters.ResumeUnavailable):
                     await adapters.run_model(model, "frame", "delta", 2, AsyncMock(), asyncio.Event(),
                                              session_dir=self.root / "absent", session_id=str(uuid4()),
