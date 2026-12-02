@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 import tempfile
 
-from adapters import CLAUDE_CONTROL, ModelError, VERSIONS, _check_login, _environment, _Invocation
+from adapters import CLAUDE_CONTROL, ModelError, supported_version, _check_login, _environment, _Invocation
 from probe import find_cli
 
 
@@ -75,8 +75,8 @@ async def get_claude_usage():
                 cwd.mkdir()
                 call = _Invocation(binary, cwd, _environment(root, "claude"))
                 code, version = await call.execute(["--version"])
-                if code or version.decode(errors="replace").strip() != VERSIONS["claude"]:
-                    return _result([], "Subscription usage requires the app’s verified Claude Code version.")
+                if code or not supported_version("claude", version.decode(errors="replace").strip()):
+                    return _result([], "Subscription usage requires the app’s verified Claude Code version or later.")
                 await _check_login(call, "claude")
                 # This aggregate switch also suppresses the requested account-usage fetch.
                 # Keep telemetry and error reporting off while allowing the CLI to fetch it.

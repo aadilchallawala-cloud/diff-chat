@@ -53,9 +53,9 @@ You can start with one. Setup shows which tools diff found and how to install an
 
 | Participant | Tool | What you need | How to connect |
 | --- | --- | --- | --- |
-| Claude | Claude Code 2.1.280 | Claude Pro or higher. [Plans](https://code.claude.com/docs/en/quickstart) | Run `claude auth login --claudeai`. |
+| Claude | Claude Code 2.1.280 or later | Claude Pro or higher. [Plans](https://code.claude.com/docs/en/quickstart) | Run `claude auth login --claudeai`. |
 | ChatGPT | Codex CLI 0.166.0 | Any ChatGPT plan, including Free. [Plan details](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) | Run `codex login`. |
-| Gemini | Antigravity CLI 1.5.20 (`agy`) | An eligible Google account. The free tier works. [Eligibility](https://antigravity.google/docs/faq) | Choose **Connect Gemini**, or run `diff-chat --login-gemini`, then select Google OAuth. |
+| Gemini | Antigravity CLI 1.5.20 or later (`agy`) | An eligible Google account. The free tier works. [Eligibility](https://antigravity.google/docs/faq) | Choose **Connect Gemini**, or run `diff-chat --login-gemini`, then select Google OAuth. |
 | Local | Ollama | Enough space and memory for the model you choose. Ollama is free. [Setup](https://docs.ollama.com/quickstart) | Open Ollama or run `ollama serve`. To download a first model, try `ollama pull gemma3:4b`. |
 
 Have Claude Pro? Add a free ChatGPT account for the full experience.

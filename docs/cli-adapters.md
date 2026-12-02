@@ -27,7 +27,7 @@ Claude runs with safe mode, a restricted permission policy, an explicit tool all
 
 Codex uses a read-only sandbox and a separate model profile with local shell, file, agent and connector capabilities removed. The native session path uses the full Responses transport so a resumed call honors the current task instructions and search policy. With file-backed ChatGPT credentials, the isolated Codex home temporarily links the account credential file and refresh lock for the official CLI. The Python app does not parse tokens. The macOS keyring-only compatibility path preserves the account home identity and masks its global instruction files from the subprocess.
 
-The keyring-only Codex path uses bounded, stateless calls. The pinned CLI ties both its Keychain identity and its native rollout directory to the same Codex home. File-backed ChatGPT login supports isolated native resume. The legacy Claude Code 2.1.202 compatibility path also uses one-off calls. Opus 5.5 and Claude native sessions require the verified 2.1.280 build.
+The keyring-only Codex path uses bounded, stateless calls. The pinned CLI ties both its Keychain identity and its native rollout directory to the same Codex home. File-backed ChatGPT login supports isolated native resume. The legacy Claude Code 2.1.202 compatibility path also uses one-off calls. Opus 5.5 and Claude native sessions require 2.1.280 or later. Claude Code and Antigravity releases newer than the verified builds are accepted; their tool isolation has not been verified against a loopback provider.
 
 ## Uploaded files and usage limits
 

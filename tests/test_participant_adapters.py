@@ -1,6 +1,7 @@
 """Offline registry, CLI isolation, cancellation and Ollama transport regression tests."""
 import asyncio
 import json
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 import tempfile
@@ -95,6 +96,23 @@ class RegistryTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(adapters.ResumeUnavailable):
                 await adapters.run_model("gemini", "f", "t", 4, discard, asyncio.Event(),
                                          session_dir=private, session_id=str(uuid4()))
+
+    async def test_newer_cli_releases_are_accepted(self):
+        self.assertTrue(adapters.supported_version("claude", "2.1.280 (Claude Code)"))
+        self.assertTrue(adapters.supported_version("claude", "2.10.0 (Claude Code)"))
+        for rejected in ("2.1.279 (Claude Code)", "2.1.280", "2.2.0-beta (Claude Code)", ""):
+            self.assertFalse(adapters.supported_version("claude", rejected))
+        self.assertFalse(adapters.supported_version("gpt", "codex-cli 99.0.0"))
+        self.assertTrue(gemini.at_least("1.5.21", gemini.MINIMUM_VERSION))
+        self.assertFalse(gemini.at_least("1.5.19", gemini.MINIMUM_VERSION))
+
+    @unittest.skipUnless(os.name == "posix", "macOS keychain link")
+    async def test_google_profile_links_the_mac_keychains(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(gemini, "data_root", return_value=Path(d)), \
+             patch.object(gemini.sys, "platform", "darwin"), patch.object(gemini.Path, "home", return_value=Path(d) / "user"):
+            link = gemini.profile() / "Library" / "Keychains"
+            self.assertEqual(link.readlink(), Path(d) / "user" / "Library" / "Keychains")
+            self.assertEqual(gemini.profile() / "Library" / "Keychains", link)
 
     async def test_google_profile_rejects_authored_hooks(self):
         with tempfile.TemporaryDirectory() as d, patch.object(gemini, "data_root", return_value=Path(d)):

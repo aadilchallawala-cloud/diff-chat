@@ -12,9 +12,9 @@ import tempfile
 
 from runtime_paths import MODULE_ROOT, cli_path, data_root, find_cli
 from ._base import Participant, transcript_text
-from ._cli import ModelError, ResumeUnavailable, _Invocation, _private_dir, _tail, _uuid
+from ._cli import ModelError, ResumeUnavailable, _Invocation, _private_dir, _tail, _uuid, at_least
 
-VERSION = "1.5.20"
+MINIMUM_VERSION = "1.5.20"
 INSTALL_URL = "https://antigravity.google/docs/getting-started?tab=cli"
 DENY = ["read_file(*)", "write_file(*)", "command(*)", "read_url(*)",
         "execute_url(*)", "mcp(*)"]
@@ -41,7 +41,20 @@ def profile():
                 json.dump({"plugins": {"swarm": {"enabled": False}}}, f)
         except FileExistsError:
             pass
+    if sys.platform == "darwin":
+        _link_keychains(home)
     return home
+
+
+def _link_keychains(home):
+    """macOS finds the login keychain, where agy keeps its sign-in, through HOME."""
+    library = home / "Library"
+    library.mkdir(mode=0o700, exist_ok=True)
+    _private_dir(library)
+    link = library / "Keychains"
+    if not link.is_symlink() and not link.exists():
+        with suppress(FileExistsError):
+            link.symlink_to(Path.home() / "Library" / "Keychains")
 
 
 def integrations_off(home):
@@ -121,8 +134,8 @@ def login():
         env = environment(home, directory)
         version = subprocess.run([binary, "--version"], cwd=directory, env=env, timeout=8,
                                  capture_output=True, text=True)
-        if version.returncode or version.stdout.strip() != VERSION:
-            print(f"diff has verified Antigravity CLI {VERSION}.", file=sys.stderr)
+        if version.returncode or not at_least(version.stdout.strip(), MINIMUM_VERSION):
+            print(f"diff needs Antigravity CLI {MINIMUM_VERSION} or later.", file=sys.stderr)
             return 1
         print(PERSONAL_SIGN_IN, flush=True)
         print("If you see “Select subscription”, press Esc to return to the login methods. "
@@ -142,8 +155,9 @@ async def isolated(binary):
             raise ModelError("Remove enabled hooks, plugins, MCP servers or sidecars from diff’s private Google CLI profile.")
         call = _Invocation(binary, cwd, environment(home, root))
         version, raw = await call.execute(["--version"])
-        if version or raw.decode(errors="replace").strip() != VERSION:
-            raise ModelError(f"diff requires the verified Antigravity CLI {VERSION}.")
+        call.version = raw.decode(errors="replace").strip()
+        if version or not at_least(call.version, MINIMUM_VERSION):
+            raise ModelError(f"diff needs Antigravity CLI {MINIMUM_VERSION} or later.")
         yield call
 
 
@@ -219,7 +233,7 @@ class Gemini(Participant):
         details = {"path": binary, "command": None, "version": None}
         try:
             async with asyncio.timeout(12), isolated(binary) as call:
-                details["version"] = VERSION
+                details["version"] = call.version
                 await catalog(call)
                 return {**details, "status": "ready", "hint": "Google account connected"}
         except LoginRequired as error:

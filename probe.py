@@ -79,7 +79,9 @@ def antigravity_report(binary=None):
         checks = ("--print", "--input-format", "--output-format", "--conversation", "--model",
                   "--settings", "--sandbox", "--mode", "--disable-slash-commands", "--print-timeout")
         missing = [name for name in checks if name not in helptext]
-        if version != "1.5.20" or missing:
+        from adapters._cli import at_least
+        from adapters.gemini import MINIMUM_VERSION
+        if not at_least(version.strip(), MINIMUM_VERSION) or missing:
             print("\nUnverified CLI profile. Version:", version, "Missing options:", missing or "none")
             return 1
         from adapters.gemini import policy_args
