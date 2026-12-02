@@ -15,6 +15,7 @@
   ```
 
 - [ ] Verify that the stable feed opens at `releases/latest/download/appcast.xml`. The PyPI workflow downloads the GitHub assets, verifies both signatures with the public key in the app, and publishes through Trusted Publishing. Check a fresh `pipx install diff-chat` and a Mac update before announcing the release.
+- [ ] If GitHub misses the release event and the version is still absent from PyPI, run `gh workflow run publish.yml --ref main -f tag=v0.1.1` with the affected release tag. This builds the public tag and repeats the same verification as a release event.
 
 ## First launch archive · v0.1.0
 
