@@ -64,6 +64,8 @@ Have Claude Pro? Add a free ChatGPT account for the full experience.
 
 Click the names beside the message box to choose who replies. To ask just Claude, start your message with `@claude`. You can choose a model and role for each participant, and set the reasoning level where the provider supports it.
 
+Replies can include a chart, a step-by-step diagram, or a calculator you can adjust. Try asking “A bike rental costs $5 plus $3 an hour. Give me a slider for up to 8 hours.” Moving the slider updates the price on your computer without sending another message.
+
 | After a round | What happens |
 | --- | --- |
 | Continue | The participants read each other's answers and reply once more. |
