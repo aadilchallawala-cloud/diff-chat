@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.1.1
+
+- The Mac app checks for signed updates and can install them when you quit. Choose **diff → Check for Updates…** to check now. Install this version manually once if you have v0.1.0.
+- Replies can include interactive charts, diagrams and calculators. Adjusting a value happens locally.
+- Onboarding finds Claude in npm and Node installations, including installs with a missing global command. An incomplete install gets repair instructions, and signing in uses the copy diff detected.
 
 - Accept Claude Code 2.1.280 or later and Antigravity CLI 1.5.20 or later instead of those exact releases.
 - Fix Gemini sign-in on macOS: diff's private Antigravity profile can now reach your login keychain.

@@ -21,7 +21,7 @@ def known_provider(value):
 
 
 Provider = Annotated[str, AfterValidator(known_provider)]
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 
 class Role(BaseModel):

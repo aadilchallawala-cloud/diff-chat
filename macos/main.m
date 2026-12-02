@@ -4,6 +4,7 @@
 #import <CommonCrypto/CommonDigest.h>
 #import <ServiceManagement/ServiceManagement.h>
 #import <UserNotifications/UserNotifications.h>
+#import <Sparkle/Sparkle.h>
 #import <signal.h>
 #import <unistd.h>
 
@@ -30,6 +31,7 @@ typedef NS_ENUM(NSInteger, Availability) { Offline, Ready, Draining, Occupied };
 @property (nonatomic, strong) NSProgressIndicator *progress;
 @property (nonatomic, strong) NSButton *retry;
 @property (nonatomic, strong) NSTask *server;
+@property (nonatomic, strong) SPUStandardUpdaterController *updates;
 @property (nonatomic) BOOL ready;
 @property (nonatomic) BOOL quitting;
 @property (nonatomic) NSUInteger connection;
@@ -56,6 +58,7 @@ typedef NS_ENUM(NSInteger, Availability) { Offline, Ready, Draining, Occupied };
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
+    self.updates = [[SPUStandardUpdaterController alloc] initWithStartingUpdater:YES updaterDelegate:nil userDriverDelegate:nil];
     [self makeMenus];
     self.window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1160, 760)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
@@ -76,7 +79,9 @@ typedef NS_ENUM(NSInteger, Availability) { Offline, Ready, Draining, Occupied };
          "const send = (action, enabled) => window.webkit.messageHandlers.diffDesktop.postMessage({action,enabled});"
          "window.diffNative = Object.freeze({getOpenAtLogin:()=>send('loginState'),"
          "setOpenAtLogin:enabled=>send('setLogin',enabled),requestNotifications:()=>send('requestNotifications'),"
-         "notifyFinished:()=>send('notifyFinished')});}", [self.origin.absoluteString substringToIndex:self.origin.absoluteString.length-1]];
+         "notifyFinished:()=>send('notifyFinished'),checkForUpdates:()=>send('checkForUpdates'),"
+         "updateSettings:()=>send('updateSettings'),setUpdateChecks:enabled=>send('setUpdateChecks',enabled),"
+         "setUpdateDownloads:enabled=>send('setUpdateDownloads',enabled)});}", [self.origin.absoluteString substringToIndex:self.origin.absoluteString.length-1]];
     [config.userContentController addUserScript:[[WKUserScript alloc] initWithSource:bridge
         injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES inContentWorld:world]];
     self.web = [[WKWebView alloc] initWithFrame:NSZeroRect configuration:config];
@@ -396,7 +401,27 @@ typedef NS_ENUM(NSInteger, Availability) { Offline, Ready, Draining, Occupied };
         return;
     }
     NSString *action = message.body[@"action"];
-    if ([action isEqual:@"loginState"]) {
+    if ([action isEqual:@"checkForUpdates"]) {
+        if (!self.updates.updater.canCheckForUpdates) {
+            reply(nil, @"An update check is already in progress.");
+            return;
+        }
+        [self.updates checkForUpdates:nil];
+        reply(@YES, nil);
+    } else if ([action isEqual:@"updateSettings"]) {
+        reply(@{@"version":[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"],
+                @"checks":@(self.updates.updater.automaticallyChecksForUpdates),
+                @"downloads":@(self.updates.updater.automaticallyDownloadsUpdates)}, nil);
+    } else if ([action isEqual:@"setUpdateChecks"] || [action isEqual:@"setUpdateDownloads"]) {
+        id enabled = message.body[@"enabled"];
+        if (![enabled isKindOfClass:NSNumber.class] || CFGetTypeID((__bridge CFTypeRef)enabled) != CFBooleanGetTypeID()) {
+            reply(nil, @"Choose on or off.");
+            return;
+        }
+        if ([action isEqual:@"setUpdateChecks"]) self.updates.updater.automaticallyChecksForUpdates = [enabled boolValue];
+        else self.updates.updater.automaticallyDownloadsUpdates = [enabled boolValue];
+        reply(@YES, nil);
+    } else if ([action isEqual:@"loginState"]) {
         reply(SMAppService.mainAppService.status == SMAppServiceStatusEnabled ? @YES : @NO, nil);
     } else if ([action isEqual:@"setLogin"]) {
         NSNumber *enable = message.body[@"enabled"];
@@ -492,6 +517,7 @@ static NSMenuItem *item(NSMenu *menu, NSString *title, SEL action, NSString *key
 - (void)makeMenus {
     NSMenu *bar = [NSMenu new], *app = menu(bar, AppName);
     item(app, @"About diff", @selector(orderFrontStandardAboutPanel:), @"", nil);
+    item(app, @"Check for Updates…", @selector(checkForUpdates:), @"", self.updates);
     item(app, @"Settings…", @selector(openSettings:), @",", self);
     item(app, @"Connect Models…", @selector(openConnections:), @"", self);
     [app addItem:NSMenuItem.separatorItem];

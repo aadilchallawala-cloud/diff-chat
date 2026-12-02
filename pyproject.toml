@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "diff-chat"
-version = "0.1.0"
+version = "0.1.1"
 description = "A local group chat for model comparisons and shared discussions"
 requires-python = ">=3.11"
 license = "MIT"

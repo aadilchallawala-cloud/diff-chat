@@ -1,4 +1,22 @@
-# Launch checklist · v0.1.0
+# Release checklist
+
+## Mac and PyPI updates
+
+- [ ] Set the same release version in `pyproject.toml`, `app_preferences.py` and `macos/Info.plist`. Increase `CFBundleVersion` for each public Mac update. Write the release notes and run the test suite.
+- [ ] On the release Mac, run `./macos/build.sh --release`. This produces the DMG and a signed `appcast.xml` in `dist/`. Sparkle reads the diff update key from the login Keychain under the account `org.transcriptchat.Transcript.diff-releases`. Keep an encrypted backup of that key. A fresh key cannot authorize updates to copies already distributed. [Sparkle key management](https://sparkle-project.org/documentation/#3-seal-your-update-for-security)
+- [ ] Wait for all six CI jobs to pass on the release commit. Tag that commit and upload both files to a draft release before making it the latest stable release. The feed points to the DMG at a version-specific URL.
+
+  ```sh
+  TAG="v$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+  git tag -a "$TAG" -m "diff $TAG"
+  git push origin "$TAG"
+  gh release create "$TAG" dist/diff-macOS-arm64.dmg dist/appcast.xml --draft --verify-tag --title "diff $TAG" --notes-file "docs/RELEASE_NOTES_$TAG.md"
+  gh release edit "$TAG" --draft=false --latest
+  ```
+
+- [ ] Verify that the stable feed opens at `releases/latest/download/appcast.xml`. The PyPI workflow downloads the GitHub assets, verifies both signatures with the public key in the app, and publishes through Trusted Publishing. Check a fresh `pipx install diff-chat` and a Mac update before announcing the release.
+
+## First launch archive · v0.1.0
 
 Run from the diff-chat source checkout in Bash or zsh. Before the public launch, the maintainer approves the actual demo GIF and confirms the PyPI pending publisher is configured.
 

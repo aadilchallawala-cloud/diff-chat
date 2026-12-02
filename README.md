@@ -1,8 +1,10 @@
-## [Download for Mac](https://github.com/aadilchallawala-cloud/diff-chat/releases/download/v0.1.0/diff-macOS-arm64.dmg)
+## [Download for Mac](https://github.com/aadilchallawala-cloud/diff-chat/releases/latest/download/diff-macOS-arm64.dmg)
 
-**diff v0.1.0 · Apple silicon · macOS 15 or later**
+**diff v0.1.1 · Apple silicon · macOS 15 or later**
 
 You can install and open diff without Terminal. Python comes with the app.
+
+**Already using v0.1.0?** Quit diff, download this version, drag it into **Applications**, choose **Replace**, then reopen it. Your chats and settings stay where they are. Starting with v0.1.1, diff can download signed updates and install them when you quit. Choose **diff → Check for Updates…** to check now, or change automatic updates in **Settings → About**.
 
 ### First open on macOS
 
@@ -20,7 +22,7 @@ Once diff opens, right-click its Dock icon and choose **Options → Keep in Dock
 Ask once. Hear from Claude, ChatGPT, Gemini and local models in the same chat — on the plans you already pay for.
 
 [![CI](https://github.com/aadilchallawala-cloud/diff-chat/actions/workflows/tests.yml/badge.svg)](https://github.com/aadilchallawala-cloud/diff-chat/actions/workflows/tests.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-536754)](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-536754)](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.1/LICENSE)
 [![PyPI version](https://img.shields.io/pypi/v/diff-chat?label=PyPI)](https://pypi.org/project/diff-chat/)
 
 ## Launch film
@@ -45,7 +47,7 @@ pipx install diff-chat
 diff-chat
 ```
 
-The last command opens diff in your browser on macOS, Windows or Linux. If your terminal can't find `diff-chat`, open a new terminal so it picks up the updated PATH. To run a source checkout, use `pipx install .` from the project folder.
+The last command opens diff in your browser on macOS, Windows or Linux. To update an existing pipx install, stop diff, run `pipx upgrade diff-chat`, then start it again. If your terminal can't find `diff-chat`, open a new terminal so it picks up the updated PATH. To run a source checkout, use `pipx install .` from the project folder.
 
 ## Connect your first model
 
@@ -90,13 +92,13 @@ You can attach a document or a supported image, edit a question, retry a reply, 
 
 `diff-chat` starts a server on `127.0.0.1`. The private link it opens contains a fresh token that protects the API and the live reply stream.
 
-For Claude, ChatGPT and Gemini, diff runs the provider's official CLI in an empty temporary folder with file and shell tools restricted. Web search is available where the provider supports it. A CLI that can resume a session gets the new messages since its last turn. When a conversation gets long, diff can use a cheaper model of your choice to summarize it. Local connects to Ollama on your computer and lists the models you've installed. [Adapter details](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/docs/cli-adapters.md)
+For Claude, ChatGPT and Gemini, diff runs the provider's official CLI in an empty temporary folder with file and shell tools restricted. Web search is available where the provider supports it. A CLI that can resume a session gets the new messages since its last turn. When a conversation gets long, diff can use a cheaper model of your choice to summarize it. Local connects to Ollama on your computer and lists the models you've installed. [Adapter details](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.1/docs/cli-adapters.md)
 
 ## Privacy
 
 Your saved chats, memory and settings stay on your computer. **Settings → Data** shows the folder. diff collects no telemetry.
 
-When you invite a cloud model, its provider receives the messages, shared notes and attachments needed for that reply. Its own data and telemetry policies apply. To keep a conversation local, leave only **Local** on in the message box. Ollama will handle the summaries too. If you enable API fallback, diff stores the key in your OS keychain and the provider bills that usage separately. Checking for an update contacts GitHub.
+When you invite a cloud model, its provider receives the messages, shared notes and attachments needed for that reply. Its own data and telemetry policies apply. To keep a conversation local, leave only **Local** on in the message box. Ollama will handle the summaries too. If you enable API fallback, diff stores the key in your OS keychain and the provider bills that usage separately. The Mac app contacts GitHub to check for updates while it’s open. You can turn off these checks in **Settings → About**.
 
 ## Limitations
 
@@ -109,8 +111,8 @@ Unofficial. Not affiliated with or endorsed by Anthropic, OpenAI, or Google.
 
 ## Contributing
 
-To run the tests or make a change, start with [Contributing](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/CONTRIBUTING.md). For a new participant, see the [adapter guide](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/adapters/README.md). Please report vulnerabilities through the [security policy](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/SECURITY.md).
+To run the tests or make a change, start with [Contributing](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.1/CONTRIBUTING.md). For a new participant, see the [adapter guide](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.1/adapters/README.md). Please report vulnerabilities through the [security policy](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.1/SECURITY.md).
 
 ## License
 
-diff is [MIT licensed](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/LICENSE). The fonts and bundled libraries have their own [third-party notices](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/static/vendor/LICENSES.txt). [Character credits](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.0/static/characters/CREDITS.md)
+diff is [MIT licensed](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.1/LICENSE). The fonts and bundled libraries have their own [third-party notices](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.1/static/vendor/LICENSES.txt). [Character credits](https://github.com/aadilchallawala-cloud/diff-chat/blob/v0.1.1/static/characters/CREDITS.md)

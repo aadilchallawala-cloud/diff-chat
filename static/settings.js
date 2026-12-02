@@ -373,21 +373,47 @@
       const line=element("div","settings-rule");line.append(element("span","",label),element("kbd","",key));desktop.append(line);
     }
   }
-  function about() {
+  async function about(sectionVersionAtOpen) {
     const section=group("diff");
-    const version=element("div","settings-rule"); version.append(element("span","","Version"),element("span","",info.version));section.append(version);
+    const version=element("div","settings-rule"), installed=element("span","",info.version);
+    version.append(element("span","","Version"),installed);section.append(version);
     const license=element("div","settings-rule");license.append(element("span","","License"),element("span","","MIT"));section.append(license);
-    const releases=group("Project");
-    const repo=input(releases,"GitHub repository","text",window.diffSettings.repository,async repository=>{await save({repository});render();},{placeholder:"owner/repository",spellcheck:false});
-    const status=hint(releases,repo.value?"":"Enter the published repository to check its releases.");
-    const update=action("Check for updates",async ()=>{
-      const update=await api("/api/settings/update");status.replaceChildren(document.createTextNode(update.message));
-      if (update.url) {const a=element("a",""," View release");a.href=update.url;a.target="_blank";a.rel="noopener";status.append(a);}
-    });
-    update.disabled=!repo.value;
-    const links=[update];
-    if(repo.value) {const a=element("a","settings-action","View on GitHub");a.href="https://github.com/"+repo.value;a.target="_blank";a.rel="noopener";links.unshift(a);}
-    actions(releases,...links);
+    const releases=group("Updates");
+    const desktop=window.diffNative;
+    if (desktop?.checkForUpdates) {
+      actions(releases,action("Check for updates…",()=>desktop.checkForUpdates()));
+      const prefs=await desktop.updateSettings();
+      if (sectionVersionAtOpen!==sectionVersion) return;
+      installed.textContent=prefs.version;
+      toggle(releases,"Check automatically",prefs.checks,async enabled=>{
+        await desktop.setUpdateChecks(enabled); downloads.disabled=!enabled; success();
+      },"Check GitHub once a day while diff is open.");
+      const downloads=toggle(releases,"Download updates automatically",prefs.downloads,async enabled=>{
+        await desktop.setUpdateDownloads(enabled); success();
+      },"Downloaded updates can install when you quit diff.");
+      downloads.disabled=!prefs.checks;
+    } else {
+      const repo=input(releases,"GitHub repository","text",window.diffSettings.repository,async repository=>{await save({repository});render();},{placeholder:"owner/repository",spellcheck:false});
+      const status=hint(releases,repo.value?"":"Enter the published repository to check its releases.");
+      const check=action("Check for updates",async ()=>{
+        status.textContent="Checking GitHub…";
+        try {
+          const update=await api("/api/settings/update");
+          status.replaceChildren(document.createTextNode(update.message));
+          if (update.url) {
+            const a=element("a",""," View release");a.href=update.url;a.target="_blank";a.rel="noopener";status.append(a);
+            if (repo.value==="aadilchallawala-cloud/diff-chat") status.append(" For a pipx install, run ",element("code","","pipx upgrade diff-chat"),".");
+          }
+        } catch (error) {status.textContent="";throw error;}
+      });
+      check.disabled=!repo.value;
+      actions(releases,check);
+    }
+    const slug=desktop?.checkForUpdates ? "aadilchallawala-cloud/diff-chat" : window.diffSettings.repository;
+    if (slug) {
+      const link=element("a","settings-action","View on GitHub");
+      link.href="https://github.com/"+slug;link.target="_blank";link.rel="noopener";actions(group("Project"),link);
+    }
     const credits=group("Credits");hint(credits,"Icons by Lucide. Type by IBM Plex. The characters are original art for diff.");
   }
   const renderers={General:general,Models:modelSettings,Conversation:conversation,Memory:memory,Usage:usageSettings,Data:dataSettings,Shortcuts:shortcuts,About:about};
