@@ -9,6 +9,23 @@ import app_preferences
 
 
 class CLIPathTests(unittest.TestCase):
+    @unittest.skipIf(os.name == 'nt', 'npm uses a different global package layout on Windows')
+    def test_claude_package_without_global_command_is_found_once(self):
+        with TemporaryDirectory() as temp:
+            prefix = Path(temp) / 'node version'
+            bin_dir = prefix / 'bin'
+            binary = prefix / 'lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe'
+            binary.parent.mkdir(parents=True)
+            binary.touch(mode=0o700)
+            with (patch.object(runtime_paths, 'cli_path', return_value=str(bin_dir)),
+                  patch.object(runtime_paths, 'data_root', return_value=Path(temp)),
+                  patch.object(app_preferences, 'get', return_value={})):
+                self.assertEqual(list(runtime_paths.cli_candidates('claude')), [str(binary)])
+                bin_dir.mkdir()
+                launcher = bin_dir / 'claude'
+                launcher.symlink_to(binary)
+                self.assertEqual(list(runtime_paths.cli_candidates('claude')), [str(launcher)])
+
     def test_finder_discovers_new_npm_prefix_and_respects_explicit_override(self):
         with TemporaryDirectory() as temp:
             home = Path(temp)

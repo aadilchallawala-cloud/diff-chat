@@ -206,8 +206,13 @@ def _installed_clis(name):
     # may insert the current working directory.
     suffixes = ('.exe', '.cmd') if os.name == 'nt' else ('',)
     for directory in cli_path().split(os.pathsep):
-        for suffix in suffixes:
-            found = cli_override(name, Path(directory) / (name + suffix))
+        folder = Path(directory)
+        candidates = [folder / (name + suffix) for suffix in suffixes]
+        if name == 'claude' and os.name != 'nt' and folder.name == 'bin':
+            # npm can install the native CLI without linking the global command.
+            candidates.append(folder.parent / 'lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe')
+        for candidate in candidates:
+            found = cli_override(name, candidate)
             if found:
                 target = os.path.realpath(found)
                 if target not in seen:

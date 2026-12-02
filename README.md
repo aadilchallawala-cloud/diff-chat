@@ -60,7 +60,14 @@ You can start with one. Setup shows which tools diff found and how to install an
 
 Have Claude Pro? Add a free ChatGPT account for the full experience.
 
-If diff still asks you to install Claude after an npm install on a Mac, run `"$(npm prefix -g)/bin/claude" --version` in Terminal. If it prints `2.1.280 (Claude Code)`, run `echo "$(npm prefix -g)/bin/claude"` and paste the path into **Settings → Models → Claude → CLI path**. Then choose **Check again** in **Connect models**.
+If diff still asks you to install Claude after an npm install on a Mac, paste these two lines into Terminal to check the installed package.
+
+```sh
+claude_path="$(npm root -g)/@anthropic-ai/claude-code/bin/claude.exe"
+"$claude_path" --version && printf '%s' "$claude_path" | pbcopy
+```
+
+If you see `2.1.280 (Claude Code)`, the path is on your clipboard. Paste it into **Settings → Models → Claude → CLI path**, press **Tab** to save, then choose **Check again** in **Connect models**.
 
 ## In a chat
 
