@@ -61,8 +61,9 @@ def _session_exists(directory, model, session_id):
     return any(path.is_file() and not path.is_symlink() for path in matches)
 
 
-# These builds were checked against a loopback provider. Codex's tool registry
-# and Claude's automatic @file attachments are version-specific.
+# These builds were checked against a loopback provider. Codex's tool registry is
+# version-specific, so Codex must match exactly. Claude Code updates itself, so
+# its verified build is a minimum.
 VERSIONS = {"claude": "2.1.280 (Claude Code)", "gpt": "codex-cli 0.166.0"}
 LEGACY_CLAUDE = "2.1.202 (Claude Code)"
 INSTALL = {
@@ -78,6 +79,21 @@ CODEX_DISABLE = (
     "skill_mcp_dependency_install plugin_discovery_prefetch image_generation "
     "request_permissions_tool"
 ).split()
+
+
+def at_least(version: str, minimum: str) -> bool:
+    """Compare plain x.y.z releases. Anything else, including prereleases, is unsupported."""
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        return False
+    return tuple(map(int, version.split("."))) >= tuple(map(int, minimum.split(".")))
+
+
+def supported_version(model: str, installed: str) -> bool:
+    if model != "claude":
+        return installed == VERSIONS[model]
+    suffix = " (Claude Code)"
+    return installed.endswith(suffix) and at_least(
+        installed.removesuffix(suffix), VERSIONS[model].removesuffix(suffix))
 
 
 def _environment(root: Path, model: str) -> dict[str, str]:
@@ -328,8 +344,9 @@ async def run_cli(adapter, framing: str, transcript: str, timeout: int,
             code, version = await call.execute(["--version"])
             installed = version.decode(errors="replace").strip()
             legacy = model == "claude" and installed == LEGACY_CLAUDE
-            if code or (installed != VERSIONS[model] and not legacy):
-                raise ModelError(f"This app verified tool isolation with {VERSIONS[model]}. "
+            if code or not (supported_version(model, installed) or legacy):
+                needed = VERSIONS[model] + (" or later" if model == "claude" else "")
+                raise ModelError(f"This app needs {needed}. "
                                  f"Install with {INSTALL[model]}.", _tail(call.stderr))
             args, prompt, native, target_id = await adapter.command(
                 call, root, framing, transcript, model_id, effort, web_search, images,

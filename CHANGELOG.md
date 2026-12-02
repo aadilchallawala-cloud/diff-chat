@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Accept Claude Code 2.1.280 or later and Antigravity CLI 1.5.20 or later instead of those exact releases.
+- Fix Gemini sign-in on macOS: diff's private Antigravity profile can now reach your login keychain.
+
 ## v0.1.0
 
 First public release of diff.

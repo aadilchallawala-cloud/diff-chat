@@ -8,7 +8,7 @@ import time
 from fastapi import APIRouter, HTTPException, Request
 from connection_handoff import open_terminal
 import private_store
-from adapters import VERSIONS, LOGIN, ModelError, _Invocation, _check_login, _environment, _prepare_codex
+from adapters import VERSIONS, supported_version, LOGIN, ModelError, _Invocation, _check_login, _environment, _prepare_codex
 from adapters._cli import SetupRequired
 from probe import find_cli
 
@@ -48,7 +48,7 @@ async def check_subscription(provider):
                 call = _Invocation(path, cwd, env)
                 code, output = await call.execute(["--version"])
                 details["version"] = output.decode(errors="replace").strip()[:120]
-                if code or details["version"] != VERSIONS[provider]:
+                if code or not supported_version(provider, details["version"]):
                     return {**details, "status": "update", "hint": "Install the supported version", "command": INSTALL[provider]}
                 if provider == "gpt":
                     await _prepare_codex(call, original)

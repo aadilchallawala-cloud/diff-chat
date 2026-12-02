@@ -1,7 +1,7 @@
 """Registered participants and the transport used by diff's conversation engine."""
 import asyncio
 from contextlib import aclosing
-from ._cli import (CLAUDE_CONTROL, CODEX_DISABLE, INSTALL, LOGIN, VERSIONS, ModelError,
+from ._cli import (supported_version, CLAUDE_CONTROL, CODEX_DISABLE, INSTALL, LOGIN, VERSIONS, ModelError,
                    ResumeUnavailable, _Invocation, _check_login, _environment, _terminate)
 from .gpt import _prepare_codex
 from .registry import REGISTRY, participant_info, public_registry

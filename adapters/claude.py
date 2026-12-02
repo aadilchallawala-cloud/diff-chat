@@ -92,7 +92,7 @@ class Claude(CliParticipant):
         model = self.id
         if native and legacy:
             if session_id:
-                raise ModelError("Install the verified Claude Code 2.1.280 to resume this session.")
+                raise ModelError("Install Claude Code 2.1.280 or later to resume this session.")
             native = False
         if native:
             private = session_dir / "claude"
