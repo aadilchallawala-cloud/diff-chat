@@ -227,14 +227,10 @@ class Round:
         self.target_index = target_index
         self.original = self.before[target_index] if kind == "retry" else {}
         self.framing_participants = self.participants
+        self.request_kind = kind
         if kind == "retry":
-            starts = storage.turn_starts(self.before)
-            start = max(i for i in starts if i <= target_index)
-            end = next((i for i in starts if i > target_index), len(self.before))
-            self.framing_participants = list(dict.fromkeys(
-                m["speaker"] for m in self.before[start:end] if m["speaker"] in REGISTRY
-                and m.get("round") == self.original.get("round")))
-        self.request_kind = self.original.get("request_kind") or self.original.get("mode") or ("discuss" if self.original.get("discussion_id") else kind)
+            self.request_kind, self.framing_participants, self.retry_history_end = actions.retry_context(
+                self.before, target_index)
         self.web_search = chat.get("web_search", True) and kind not in {"summary", "synthesis"}
         if kind == "retry":
             self.web_search = self.original.get("web_search", self.web_search) and self.request_kind != "synthesis"
@@ -435,12 +431,7 @@ class Round:
                     log.exception("Discussion could not continue")
                     self.discussion.update(status="error", detail="The discussion ended before the next reply could finish.")
             elif self.kind == "retry":
-                old = self.before[self.target_index]
-                end = self.target_index
-                if old.get("request_kind", "send") in {"send", "edit"}:
-                    while end > 0 and self.before[end-1]["speaker"] in MODELS and self.before[end-1].get("turn_id") == old.get("turn_id"):
-                        end -= 1
-                await self.reply(self.slots[0], self.before[:end])
+                await self.reply(self.slots[0], self.before[:self.retry_history_end])
             elif self.kind in {"send", "edit"}:
                 await asyncio.gather(*(self.reply(slot, self.before) for slot in self.slots))
             else:

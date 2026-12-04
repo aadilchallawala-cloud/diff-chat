@@ -107,6 +107,51 @@ class ConversationTests(IsolatedAsyncioTestCase):
         self.assertEqual(len(saved["comparisons"]), 1)
         self.assertIn("original reply was kept", run.save_error)
 
+    async def test_retry_keeps_a_carry_forward_summary_without_its_source_history(self):
+        self.model.return_value = "The group chose private pickup codes."
+        summary = await self.run_action("summary")
+        continued = storage.read(summary.new_chat_id)
+        message, = continued["messages"]
+        self.assertEqual(message["request_kind"], "summary")
+        self.model.reset_mock()
+
+        # Earlier chat files can have the same opening reply without action metadata.
+        legacy = storage.new_chat("Earlier summary", [{"speaker": message["speaker"], "text": message["text"]}])
+        storage.save(legacy)
+        for chat in (continued, legacy):
+            with self.subTest(title=chat["title"]):
+                saved = storage.read(chat["id"])
+                with self.assertRaises(HTTPException) as denied:
+                    await app.start(chat["id"], app.Turn(
+                        kind="retry", models=[message["speaker"]], message_index=0,
+                        message_id=saved["messages"][0].get("message_id"),
+                    ))
+                self.assertEqual(denied.exception.status_code, 400)
+                self.assertEqual(storage.read(chat["id"]), saved)
+                self.assertNotIn(chat["id"], app.active)
+                self.model.assert_not_awaited()
+
+    async def test_legacy_retry_uses_the_context_of_the_original_round(self):
+        messages = [
+            {"speaker": "me", "text": "How should pickups work?"},
+            {"speaker": "claude", "text": "Use shelves."},
+            {"speaker": "gpt", "text": "Use a counter."},
+            {"speaker": "claude", "text": "The counter can be staffed."},
+            {"speaker": "gpt", "text": "That also helps with privacy."},
+        ]
+        self.chat["messages"] = messages
+        storage.save(self.chat)
+        self.model.return_value = "Assign a staff member."
+
+        # Continue was sequential. A retry sees every reply that preceded it.
+        await self.run_action("retry", message_index=4)
+        self.assertEqual(self.model.await_args.args[2], storage.transcript(messages[:4]))
+        self.assertEqual(storage.read(self.cid)["messages"][4]["request_kind"], "respond")
+
+        # The initial round was parallel. Its second speaker saw only the user prompt.
+        await self.run_action("retry", message_index=2)
+        self.assertEqual(self.model.await_args.args[2], storage.transcript(messages[:1]))
+
     async def test_challenge_targets_either_participant_then_returns_floor(self):
         self.model.side_effect = ["An objection.", "My response."]
         await self.run_action("challenge", message_index=1, message_id="1")
