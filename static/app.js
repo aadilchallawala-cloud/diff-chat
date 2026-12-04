@@ -1180,7 +1180,7 @@ async function openChat(id, create = false, initialState = null) {
     document.dispatchEvent(new CustomEvent("transcript:chat-opened", { detail: {
       chatId: chat.id, empty: chat.messages.length === 0, firstRun: !readable.some((item) => item.chars > 0)
     } }));
-    if (state.active_runs[chat.id]) listen(state.active_runs[chat.id]);
+    if (state.active_runs[chat.id]) listen(state.active_runs[chat.id], chat.id);
   } catch (error) {
     if (version === navigationVersion) feedback(error.message, !chat);
   } finally {
@@ -1191,7 +1191,7 @@ async function openChat(id, create = false, initialState = null) {
   }
 }
 
-function listen(id) {
+function listen(id, expectedChatId = chat?.id) {
   backgroundStreams.get(id)?.close();
   backgroundStreams.delete(id);
   disconnect();
@@ -1203,6 +1203,7 @@ function listen(id) {
   stream.addEventListener("state", (event) => {
     if (source !== stream) return;
     const state = JSON.parse(event.data);
+    if (expectedChatId && (chat?.id !== expectedChatId || (state.chat?.id && state.chat.id !== expectedChatId))) return;
     if (reconnecting || saveError !== (state.save_error || "")) feedback(state.save_error || "");
     saveError = state.save_error || "";
     reconnecting = false;
@@ -1225,20 +1226,24 @@ function listen(id) {
     renderTranscript();
     if (state.done) {
       document.dispatchEvent(new CustomEvent("transcript:turn-finished", { detail }));
-      if (state.new_chat_id) openChat(state.new_chat_id);
+      if (state.new_chat_id && !navigating && (!expectedChatId || chat?.id === expectedChatId)) openChat(state.new_chat_id);
     }
   });
   stream.addEventListener("error", () => {
     if (source !== stream) return;
     if (stream.readyState === EventSource.CLOSED) {
       disconnect();
-      openChat(chat.id).then(() => {
-        if (!runId) feedback("The connection ended. Showing the saved transcript.");
-      });
+      if (!navigating && (!expectedChatId || chat?.id === expectedChatId)) {
+        openChat(chat.id).then(() => {
+          if (!runId) feedback("The connection ended. Showing the saved transcript.");
+        });
+      }
       return;
     }
-    reconnecting = true;
-    feedback("Connection interrupted. Reconnecting to this turn…");
+    if (!navigating) {
+      reconnecting = true;
+      feedback("Connection interrupted. Reconnecting to this turn…");
+    }
   });
   updateControls();
 }
@@ -1256,12 +1261,14 @@ async function startTurn(kind, extra = {}) {
   starting = true;
   updateControls();
   const chatId = chat.id;
+  const startNavVersion = navigationVersion;
+  const stale = () => chat?.id !== chatId || navigationVersion !== startNavVersion;
   try {
     const selectedModels = models.filter((model) => enabled.has(model));
     const requested = { ...preferences };
     const requestedSearch = webSearch;
     await preferenceWrites;
-    if (requestedSearch !== webSearch || models.some((model) => requested[model] !== preferences[model])) return;
+    if (stale() || requestedSearch !== webSearch || models.some((model) => requested[model] !== preferences[model])) return;
     const participants = selectedModels;
     const target = chat.messages[extra.message_index];
     const configuredRounds = window.diffSettings?.agreement_rounds || 4;
@@ -1282,27 +1289,37 @@ async function startTurn(kind, extra = {}) {
       }
     }
     if (window.checkUsageBudget && !(await window.checkUsageBudget(expected))) return;
+    if (stale()) return;
     // Usage checks can outlast a chip click. Never dispatch a stale roster.
     if (participants.length !== enabled.size || participants.some(id => !enabled.has(id))) {
       feedback("Participants changed. Start the turn again with your current selection.");
       return;
     }
     const turn = { ...extra, kind, models: participants, preferences: requested, web_search: requestedSearch };
-    if (kind === "send") turn.attachments = window.diffAttachments?.forSend() || [];
+    if (kind === "send") turn.attachments = window.diffAttachments?.forSend(chatId) || [];
     if (kind === "send") turn.text = text;
     const result = await api("/api/chats/" + chatId + "/runs", turn);
-    if (kind === "send") window.diffAttachments?.didSend(chatId);
-    if (kind === "send" && draft.value === text) {
-      draft.value = "";
+    if (kind === "send") {
+      window.diffAttachments?.didSend(chatId);
       drafts.delete(chatId, text);
-      resizeDraft();
+      if (!stale() && draft.value === text) {
+        draft.value = "";
+        resizeDraft();
+      }
+    }
+    if (stale()) {
+      if (window.diffSettings?.notify_background) {
+        watchBackground(new EventSource(window.diffSession.streamURL("/api/runs/" + result.run_id + "/events")), result.run_id, chatId);
+      }
+      return true;
     }
     slots = [];
     followNewText = true;
-    listen(result.run_id);
+    listen(result.run_id, chatId);
     if (!mobile.matches && kind === "send") draft.focus();
     return true;
   } catch (error) {
+    if (stale()) return;
     if (error.status === 409) await openChat(chatId);
     feedback(error.message);
   } finally {

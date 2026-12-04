@@ -11,7 +11,7 @@ Set `TRANSCRIPT_DATA_ROOT` to an empty directory for private development data. `
 
 ```sh
 python -m unittest discover -s tests -v
-node --test tests/test_about_you_parser.cjs tests/test_reply_visuals.cjs
+node --test tests/test_about_you_parser.cjs tests/test_reply_visuals.cjs tests/test_chat_ui_races.cjs
 ```
 
 The offline tests exercise chat history, resuming and summarizing sessions, participant selection, local-server security and shared memory. Use `scripts/clean_install_test.sh` or `scripts/clean_install_test.ps1` to check a built package in a fresh environment. The optional live check, `python scripts/sandbox_test.py`, uses synthetic prompts and consumes provider allowance.

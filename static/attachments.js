@@ -2,8 +2,9 @@
 (() => {
   const input = byId("attach-input"), tray = byId("attachment-tray"), form = byId("compose-form");
   const pending = new Map();
+  const reading = new Map();
   let dragging = 0;
-  let reading = false;
+  const isReading = id => (reading.get(id) || 0) > 0;
   function chip(item, remove) {
     const span = element("span", "attachment-chip");
     span.append(window.diffIcon(item.type?.startsWith("image/") ? "image" : "file"), element("span", "", item.name));
@@ -25,27 +26,32 @@
   }
   async function add(files) {
     const id = chat?.id;
-    if (!id || !files.length || reading || starting) return;
+    if (!id || !files.length || isReading(id) || starting) return;
     const existing = pending.get(id) || [];
     const sizes = [...existing,...files].reduce((sum,f) => sum + f.size, 0);
     if (existing.length + files.length > 6 || sizes > 8 * 1024 * 1024) {
       feedback("Choose up to six attachments totaling 8 MB or less."); return;
     }
-    reading = true;
+    reading.set(id, (reading.get(id) || 0) + 1);
     try {
       const items = await Promise.all(files.map(file => new Promise((resolve,reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("Couldn’t read " + file.name + "."));
-        reader.onload = () => resolve({name:file.name, type:file.type, size:file.size, data:String(reader.result).split(",")[1]});
+        reader.onload = () => resolve({name:file.name, type:file.type, size:file.size, data:String(reader.result).split(",")[1] ?? ""});
         reader.readAsDataURL(file);
       })));
-      pending.set(id, [...existing,...items]);
+      const current = pending.get(id) || [];
+      pending.set(id, [...current,...items]);
       if (id === chat?.id) {feedback(); renderTray();}
-    } catch (error) {feedback(error.message);}
-    finally {reading = false; input.value = "";}
+    } catch (error) {if (id === chat?.id) feedback(error.message);}
+    finally {
+      const remaining = (reading.get(id) || 1) - 1;
+      if (remaining > 0) reading.set(id, remaining);
+      else reading.delete(id);
+    }
   }
   byId("attach-files").addEventListener("click", () => {if (chat && !starting) input.click();});
-  input.addEventListener("change", () => add([...input.files]));
+  input.addEventListener("change", () => {const files = [...input.files]; input.value = ""; add(files);});
   const area = byId("desk");
   const hasFiles = e => Array.from(e.dataTransfer?.types || []).includes("Files");
   area.addEventListener("dragenter", e => {if (hasFiles(e)) { e.preventDefault(); dragging++; form.classList.add("dragging"); }});
@@ -59,11 +65,11 @@
   });
   document.addEventListener("transcript:chat-opened", renderTray);
   window.diffAttachments = {
-    forSend() {
-      if (reading) throw new Error("Files are still loading. Send again in a moment.");
-      return (pending.get(chat?.id) || []).map(({name,type,data}) => ({name,type,data}));
+    forSend(id = chat?.id) {
+      if (isReading(id)) throw new Error("Files are still loading. Send again in a moment.");
+      return (pending.get(id) || []).map(({name,type,data}) => ({name,type,data}));
     },
-    didSend(id) {pending.delete(id); renderTray();},
+    didSend(id) {pending.delete(id); if (id === chat?.id) renderTray();},
     render(article, entry) {
       const files = entry.attachments || [];
       const key = JSON.stringify(files.map(f => [f.name,f.type,f.size]));
