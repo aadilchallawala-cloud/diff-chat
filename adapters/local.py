@@ -42,13 +42,14 @@ def server_error(reason, raw, prefix="Ollama could not run this model"):
 
 
 async def checked(response):
-    if response.is_error:
-        await response.aread()
-        try:
-            reason = response.json().get("error")
-        except (ValueError, AttributeError):
-            reason = None
-        raise server_error(reason or f"HTTP {response.status_code}", response.content)
+    if response.is_success:
+        return
+    await response.aread()
+    try:
+        reason = response.json().get("error")
+    except (ValueError, AttributeError):
+        reason = None
+    raise server_error(reason or f"HTTP {response.status_code}", response.content)
 
 
 async def tags(connection):

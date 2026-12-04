@@ -158,18 +158,21 @@ class RegistryTests(unittest.IsolatedAsyncioTestCase):
         # A running server that cannot load or finish a model must not be reported as offline.
         memory = "model requires more system memory (9.0 GiB) than is available (4.0 GiB)"
         cases = [
-            (httpx.Response(500, json={"error": memory}), memory),
-            (httpx.Response(200, content=b'{"message":{"content":"pa"},"done":false}\n'
-                                         b'{"error":"llama runner process has terminated: exit status 2"}\n'),
+            ("/api/show", httpx.Response(307, json={"error": "Model information moved"}), "Model information moved"),
+            ("/api/chat", httpx.Response(500, json={"error": memory}), memory),
+            ("/api/chat", httpx.Response(200, content=b'{"message":{"content":"pa"},"done":false}\n'
+                                                      b'{"error":"llama runner process has terminated: exit status 2"}\n'),
              "llama runner process has terminated: exit status 2"),
         ]
-        for chat, reason in cases:
+        for endpoint, response, reason in cases:
             def handler(req):
                 if req.url.path == "/api/tags":
                     return httpx.Response(200, json={"models": [{"name": "personal:v1"}]})
+                if req.url.path == endpoint:
+                    return response
                 if req.url.path == "/api/show":
                     return httpx.Response(200, json={"capabilities": ["completion"]})
-                return chat
+                self.fail(f"Unexpected request to {req.url.path}")
             with self.subTest(reason=reason), \
                  patch.object(local, "client", lambda _: httpx.AsyncClient(base_url=local.OLLAMA, transport=httpx.MockTransport(handler))), \
                  patch.object(app_preferences, "get", return_value={"local": {"context_length": 2048}}):
