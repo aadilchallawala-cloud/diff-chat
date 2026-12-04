@@ -2,9 +2,8 @@
 (() => {
   const input = byId("attach-input"), tray = byId("attachment-tray"), form = byId("compose-form");
   const pending = new Map();
-  const reading = new Map();
+  const reading = new Set();
   let dragging = 0;
-  const isReading = id => (reading.get(id) || 0) > 0;
   function chip(item, remove) {
     const span = element("span", "attachment-chip");
     span.append(window.diffIcon(item.type?.startsWith("image/") ? "image" : "file"), element("span", "", item.name));
@@ -26,13 +25,13 @@
   }
   async function add(files) {
     const id = chat?.id;
-    if (!id || !files.length || isReading(id) || starting) return;
+    if (!id || !files.length || reading.has(id) || starting) return;
     const existing = pending.get(id) || [];
     const sizes = [...existing,...files].reduce((sum,f) => sum + f.size, 0);
     if (existing.length + files.length > 6 || sizes > 8 * 1024 * 1024) {
       feedback("Choose up to six attachments totaling 8 MB or less."); return;
     }
-    reading.set(id, (reading.get(id) || 0) + 1);
+    reading.add(id);
     try {
       const items = await Promise.all(files.map(file => new Promise((resolve,reject) => {
         const reader = new FileReader();
@@ -45,9 +44,7 @@
       if (id === chat?.id) {feedback(); renderTray();}
     } catch (error) {if (id === chat?.id) feedback(error.message);}
     finally {
-      const remaining = (reading.get(id) || 1) - 1;
-      if (remaining > 0) reading.set(id, remaining);
-      else reading.delete(id);
+      reading.delete(id);
     }
   }
   byId("attach-files").addEventListener("click", () => {if (chat && !starting) input.click();});
@@ -66,7 +63,7 @@
   document.addEventListener("transcript:chat-opened", renderTray);
   window.diffAttachments = {
     forSend(id = chat?.id) {
-      if (isReading(id)) throw new Error("Files are still loading. Send again in a moment.");
+      if (reading.has(id)) throw new Error("Files are still loading. Send again in a moment.");
       return (pending.get(id) || []).map(({name,type,data}) => ({name,type,data}));
     },
     didSend(id) {pending.delete(id); if (id === chat?.id) renderTray();},

@@ -70,6 +70,7 @@ let stopping = false;
 let starting = false;
 let navigating = false;
 let navigationVersion = 0;
+let latestNavigation;
 let followNewText = true;
 let visibleRecords = [];
 
@@ -1141,7 +1142,12 @@ function disconnect(keepWatching = false) {
   stopping = false;
 }
 
-async function openChat(id, create = false, initialState = null) {
+function openChat(id, create = false, initialState = null) {
+  latestNavigation = loadChat(id, create, initialState);
+  return latestNavigation;
+}
+
+async function loadChat(id, create, initialState) {
   const version = ++navigationVersion;
   navigating = true;
   feedback();
@@ -1302,13 +1308,18 @@ async function startTurn(kind, extra = {}) {
     if (kind === "send") {
       window.diffAttachments?.didSend(chatId);
       drafts.delete(chatId, text);
-      if (!stale() && draft.value === text) {
+      if (chat?.id === chatId && draft.value === text) {
         draft.value = "";
         resizeDraft();
       }
     }
     if (stale()) {
-      if (window.diffSettings?.notify_background) {
+      // A switch can fail or take the user back to this chat before the POST returns.
+      // Let the latest navigation choose the visible chat, then reconcile with the saved run.
+      while (navigating) await latestNavigation;
+      if (chat?.id === chatId) {
+        if (!runId) await openChat(chatId);
+      } else if (window.diffSettings?.notify_background && !backgroundStreams.has(result.run_id)) {
         watchBackground(new EventSource(window.diffSession.streamURL("/api/runs/" + result.run_id + "/events")), result.run_id, chatId);
       }
       return true;

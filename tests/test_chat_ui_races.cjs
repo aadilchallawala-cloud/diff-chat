@@ -533,6 +533,44 @@ test("switching chats while checkUsageBudget is pending cancels the stale send a
   assert.equal(postedToA, null);
 });
 
+for (const navigation of ["return to A", "failed switch to B"]) {
+  test("an accepted send reconnects to chat A after a " + navigation, async () => {
+    const a = makeChat("chat-a", "Chat A"), b = makeChat("chat-b", "Chat B");
+    const state = makeState([a, b]);
+    const post = deferred(), bResponse = deferred();
+    const h = createHarness({
+      initialStorage: { "transcript.draft.chat-a": "Send from A" },
+      fetch: async url => {
+        if (url === "/api/state") return jsonResponse(state);
+        if (url === "/api/chats/chat-a") return jsonResponse(a);
+        if (url === "/api/chats/chat-b") return bResponse.promise;
+        if (url === "/api/chats/chat-a/runs") return post.promise;
+        throw new Error("Unexpected request: " + url);
+      },
+    });
+    await h.context.openChat(a.id);
+    const send = h.context.startTurn("send");
+    await new Promise(resolve => setImmediate(resolve));
+    const openB = h.context.openChat(b.id);
+    if (navigation === "return to A") {
+      bResponse.resolve(jsonResponse(b));
+      await openB;
+      await h.context.openChat(a.id);
+    }
+    state.active_runs[a.id] = "run-a";
+    post.resolve(jsonResponse({ run_id: "run-a" }));
+    if (navigation === "failed switch to B") {
+      await new Promise(resolve => setImmediate(resolve));
+      bResponse.resolve(jsonResponse({ detail: "Unavailable" }, 500));
+      await openB;
+    }
+    await send;
+    assert.equal(h.elements.get("chat-title").textContent, a.title);
+    assert.equal(h.elements.get("draft").value, "");
+    assert.deepEqual(h.eventSources.map(stream => stream.url), ["/api/runs/run-a/events"]);
+  });
+}
+
 test("active stream close or summary redirect during openChat does not cancel navigation to the selected chat", async () => {
   const chatA = makeChat("chat-a", "Chat A");
   const chatB = makeChat("chat-b", "Chat B");
