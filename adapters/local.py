@@ -5,7 +5,7 @@ import re
 
 import httpx
 from ._base import Participant, transcript_text
-from ._cli import ModelError
+from ._cli import ModelError, _tail
 
 OLLAMA = "http://127.0.0.1:11434"
 SUGGESTION = "ollama pull gemma3:4b"
@@ -33,6 +33,23 @@ def model_names(payload):
             continue
         names.append(name)
     return names
+
+
+def server_error(reason, raw, prefix="Ollama could not run this model"):
+    """A running server explained its refusal, so report that rather than an outage."""
+    text = " ".join(_tail(reason.encode()).split())[:300] if isinstance(reason, str) else ""
+    return ModelError(f"{prefix}: {text}" if text else prefix + ".", _tail(raw))
+
+
+async def checked(response):
+    if response.is_success:
+        return
+    await response.aread()
+    try:
+        reason = response.json().get("error")
+    except (ValueError, AttributeError):
+        reason = None
+    raise server_error(reason or f"HTTP {response.status_code}", response.content)
 
 
 async def tags(connection):
@@ -98,7 +115,7 @@ class Local(Participant):
                     raise ModelError("Select an installed Ollama chat model in Model settings.")
                 # Aliases can point to cloud models. Check the on-device manifest before sending conversation data.
                 details = await connection.post("/api/show", json={"model": chosen})
-                details.raise_for_status()
+                await checked(details)
                 info = details.json()
                 if not isinstance(info, dict) or info.get("remote_model") or info.get("remote_host"):
                     raise ModelError("Choose an on-device Ollama model. This model is hosted remotely.")
@@ -120,14 +137,16 @@ class Local(Participant):
                 if on_input:
                     on_input(len(system) + len(text))
                 async with connection.stream("POST", "/api/chat", json=body) as response:
-                    response.raise_for_status()
+                    await checked(response)
                     got_text = False
                     async for line in response.aiter_lines():
                         if not line:
                             continue
                         event = json.loads(line)
-                        if not isinstance(event, dict) or event.get("error"):
+                        if not isinstance(event, dict):
                             raise ModelError("Ollama could not complete this reply.")
+                        if event.get("error"):
+                            raise server_error(event["error"], line.encode(), "Ollama could not complete this reply")
                         piece = event.get("message", {}).get("content", "")
                         if isinstance(piece, str) and piece:
                             got_text = True

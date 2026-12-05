@@ -154,6 +154,34 @@ class RegistryTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(adapters.ModelError, "disconnected"):
                 await adapters.run_model("local","frame","quote",4,discard,asyncio.Event(),model_id="personal:v1")
 
+    async def test_ollama_reports_why_a_running_server_refused_the_reply(self):
+        # A running server that cannot load or finish a model must not be reported as offline.
+        memory = "model requires more system memory (9.0 GiB) than is available (4.0 GiB)"
+        cases = [
+            ("/api/show", httpx.Response(307, json={"error": "Model information moved"}), "Model information moved"),
+            ("/api/chat", httpx.Response(500, json={"error": memory}), memory),
+            ("/api/chat", httpx.Response(200, content=b'{"message":{"content":"pa"},"done":false}\n'
+                                                      b'{"error":"llama runner process has terminated: exit status 2"}\n'),
+             "llama runner process has terminated: exit status 2"),
+        ]
+        for endpoint, response, reason in cases:
+            def handler(req):
+                if req.url.path == "/api/tags":
+                    return httpx.Response(200, json={"models": [{"name": "personal:v1"}]})
+                if req.url.path == endpoint:
+                    return response
+                if req.url.path == "/api/show":
+                    return httpx.Response(200, json={"capabilities": ["completion"]})
+                self.fail(f"Unexpected request to {req.url.path}")
+            with self.subTest(reason=reason), \
+                 patch.object(local, "client", lambda _: httpx.AsyncClient(base_url=local.OLLAMA, transport=httpx.MockTransport(handler))), \
+                 patch.object(app_preferences, "get", return_value={"local": {"context_length": 2048}}):
+                with self.assertRaises(adapters.ModelError) as caught:
+                    await adapters.run_model("local", "frame", "quote", 4, discard, asyncio.Event(), model_id="personal:v1")
+                self.assertIn(reason, caught.exception.message)
+                self.assertNotIn("running", caught.exception.message)
+                self.assertIn(reason, caught.exception.stderr)
+
     async def test_remote_alias_never_receives_transcript(self):
         seen = []
         def handler(req):
