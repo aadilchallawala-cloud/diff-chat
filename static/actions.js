@@ -474,6 +474,7 @@
         !finished ||
         (!own &&
           ((action === "Copy" && !record.entry.text.trim()) ||
+            (action === "Retry" && (record.entry === chat.messages[0] || record.entry.request_kind === "summary")) ||
             (action === "Challenge" && record.entry.error)));
       control.disabled = action !== "Copy" && Boolean(runId || starting || navigating);
     }

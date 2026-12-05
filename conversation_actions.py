@@ -36,6 +36,31 @@ def message_at(chat, index, message_id=None):
     return entry
 
 
+def retry_context(messages, index):
+    """Recover the original action, its participants, and how much history the author saw."""
+    reply = messages[index]
+    starts = storage.turn_starts(messages)
+    start = max(i for i in starts if i <= index)
+    end = next((i for i in starts if i > index), len(messages))
+    user_started = messages[start]["speaker"] == "me"
+    legacy_kind = "send" if user_started else "respond"
+    if reply.get("discussion_id"):
+        legacy_kind = "discuss"
+    kind = reply.get("request_kind") or reply.get("mode") or legacy_kind
+
+    # Send and Edit run in parallel. Continue and the other follow-ups run in order.
+    history_end = index
+    if kind in {"send", "edit"}:
+        history_end = start + 1 if user_started else start
+    if history_end == 0 or kind == "summary":
+        raise HTTPException(400, "This chat lacks the original messages for this reply. "
+                                 "To regenerate a summary, open the original chat.")
+
+    participants = list(dict.fromkeys(m["speaker"] for m in messages[start:end]
+                                      if m["speaker"] in REGISTRY and m.get("round") == reply.get("round")))
+    return kind, participants, history_end
+
+
 def clear_sessions(chat):
     for speaker, state in chat.get("sessions", {}).items():
         discard(chat, speaker, state)
