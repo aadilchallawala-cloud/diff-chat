@@ -29,7 +29,7 @@ function createDraftStore() {
     },
     delete(id, sentText) {
       const pending = unsaved.get(id);
-      unsaved.delete(id);
+      if (pending && pending.value === sentText) unsaved.delete(id);
       try {
         const stored = localStorage.getItem(key(id));
         if (stored === sentText || (pending && pending.value === sentText && stored === pending.previous)) {
